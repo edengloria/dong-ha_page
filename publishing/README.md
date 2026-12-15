@@ -11,6 +11,18 @@ The public blog is currently a flat list of posts. Topic, tag, article-type and
 series pages and labels are intentionally omitted, including from sitemap/RSS.
 The Studio records and fields remain available for the owner to organize later.
 
+### Work Notes
+
+The blog has a curated Work Notes desk (English at /blog/work/ and Korean
+at /blog/work/ko/). It does not enable public taxonomy pages generally. Create
+a **Topic** in Studio titled **Work Notes** with slug **work-notes** and
+publish that Topic. In a Post, select it under **Organize → Topics**. Set the
+article language, then use **Preview** and explicitly **Publish** when ready.
+Only published posts appear in the desk, and they retain their usual article
+URLs, search results, and RSS entries. A new entry is not required to enable
+the desk. Before publishing workplace writing, check that client details,
+colleagues' identities and internal screenshots are intended for public release.
+
 ## Guestbook and article comments
 
 The static blog shares the homepage's table/panel layout and background textures,

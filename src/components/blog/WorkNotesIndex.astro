@@ -1,0 +1,40 @@
+---
+import BlogDocument from '../../layouts/BlogDocument.astro'
+import BlogShell from './BlogShell.astro'
+import BlogSections from './BlogSections.astro'
+import PostList from './PostList.astro'
+import { getPublishingData } from '../../../lib/publishing/query'
+import { siteUrl } from '../../../lib/publishing/types'
+import type { Language } from '../../../lib/publishing/language'
+import { selectWorkNotes, workNotesCopy, workNotesPath } from '../../../lib/publishing/work-notes'
+
+interface Props { language: Language }
+const { language } = Astro.props
+const t = workNotesCopy[language]
+const { posts } = await getPublishingData()
+const entries = selectWorkNotes(posts, language)
+const paths = { en: workNotesPath('en'), ko: workNotesPath('ko') }
+---
+<BlogDocument title={t.section} description={t.introduction} path={paths[language]} language={language} noindex={entries.length === 0}>
+  <Fragment slot="head">
+    <link rel="alternate" hreflang="en" href={new URL(paths.en, siteUrl).href} />
+    <link rel="alternate" hreflang="ko" href={new URL(paths.ko, siteUrl).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(paths.en, siteUrl).href} />
+  </Fragment>
+  <BlogShell language={language} switchPaths={paths}>
+    <main id="main-content" aria-labelledby="work-notes-title">
+      <BlogSections language={language} active="work" />
+      <header class="work-intro">
+        <h1 id="work-notes-title">{t.section}</h1>
+        <p>{t.introduction}</p>
+      </header>
+      <PostList posts={entries} empty={t.empty} showExcerpt />
+    </main>
+  </BlogShell>
+</BlogDocument>
+
+<style>
+  .work-intro { margin-block: 1rem 1.5rem; max-width: 42rem; }
+  .work-intro h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); margin: 0 0 .45em; line-height: 1.15; overflow-wrap: anywhere; }
+  .work-intro p { margin: 0; line-height: 1.55; }
+</style>

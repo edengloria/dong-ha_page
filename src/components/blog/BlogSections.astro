@@ -1,0 +1,19 @@
+---
+import { withBasePath } from '../../../lib/paths'
+import { blogPath, type Language } from '../../../lib/publishing/language'
+import { workNotesCopy, workNotesPath } from '../../../lib/publishing/work-notes'
+
+interface Props { language: Language; active: 'all' | 'work' }
+const { language, active } = Astro.props
+const t = workNotesCopy[language]
+---
+<nav class="blog-sections" aria-label={t.browse}>
+  <a href={withBasePath(blogPath(language))} aria-current={active === 'all' ? 'page' : undefined}>{t.all}</a>
+  <a href={withBasePath(workNotesPath(language))} aria-current={active === 'work' ? 'page' : undefined}>{t.section}</a>
+</nav>
+
+<style>
+  .blog-sections { display: flex; flex-wrap: wrap; gap: .5rem .65rem; margin: 0 0 1.15rem; }
+  .blog-sections a { display: inline-block; padding: .35rem .65rem; border: 1px solid currentColor; border-radius: 3px; }
+  .blog-sections a[aria-current="page"] { font-weight: 700; text-decoration: none; }
+</style>

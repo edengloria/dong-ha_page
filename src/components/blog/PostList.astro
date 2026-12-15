@@ -1,10 +1,16 @@
 ---
 import { postPath, type Post } from '../../../lib/publishing/types'
 import { withBasePath } from '../../../lib/paths'
-interface Props { posts: Post[]; empty?: string }
-const { posts, empty = '아직 발행된 글이 없습니다.' } = Astro.props
+interface Props { posts: Post[]; empty?: string; showExcerpt?: boolean }
+const { posts, empty = '아직 발행된 글이 없습니다.', showExcerpt = false } = Astro.props
 ---
-{posts.length ? <ol class="post-list">{posts.map(post => <li>
+{posts.length ? <ol class="post-list">{posts.map(post => <li class:list={{ "work-post": showExcerpt }}>
   <time datetime={post.publishedAt}>{post.publishedAt?.slice(0, 10)}</time>
   <a href={withBasePath(postPath(post))} lang={post.language}>{post.title}</a>
+  {showExcerpt && post.excerpt && <p class="work-excerpt">{post.excerpt}</p>}
 </li>)}</ol> : <p class="blog-empty">{empty}</p>}
+
+<style>
+  @media (max-width: 620px) { .post-list > .work-post { flex-direction: column; } }
+  .work-excerpt { grid-column: 2 / -1; margin: .25rem 0 .85rem; line-height: 1.5; overflow-wrap: anywhere; }
+</style>
