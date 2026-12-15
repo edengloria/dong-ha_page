@@ -1,5 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
+import { collectionChanged, validateCollection } from "./discogs-sync"
+import type { DiscogsCollection as OutputData } from "../lib/discogs"
 
 type DiscogsCollectionItem = {
   id: number
@@ -34,22 +36,8 @@ type DiscogsReleaseDetail = {
   }>
 }
 
-type OutputData = {
-  fetchedAt: string
-  releases: Array<{
-    id: number
-    instance_id: number
-    title: string
-    artist: string
-    year: number
-    cover_image: string
-    tracks: Array<{ position: string; title: string; duration: string }>
-  }>
-}
-
 const DISCOGS_USERNAME = process.env.DISCOGS_USERNAME ?? "edengloria"
-const DISCOGS_TOKEN =
-  process.env.DISCOGS_TOKEN ?? process.env.NEXT_PUBLIC_DISCOGS_TOKEN ?? ""
+const DISCOGS_TOKEN = process.env.DISCOGS_TOKEN?.trim()
 
 const USER_AGENT = "DongHaShinPortfolio/1.0 (+https://github.com/)"
 
@@ -65,7 +53,7 @@ async function discogsFetchJson<T>(url: string, retries = 3): Promise<T> {
     const res = await fetch(url, {
       headers: {
         "User-Agent": USER_AGENT,
-        ...(DISCOGS_TOKEN ? { Authorization: `Discogs token=${DISCOGS_TOKEN}` } : {}),
+        Authorization: `Discogs token=${DISCOGS_TOKEN}`,
       },
     })
 
@@ -97,6 +85,7 @@ async function fetchAllCollectionItems(): Promise<DiscogsCollectionItem[]> {
 
   let page = 1
   let pages = 1
+  let expectedCount = 0
 
   while (page <= pages) {
     const url = `https://api.discogs.com/users/${encodeURIComponent(
@@ -104,14 +93,17 @@ async function fetchAllCollectionItems(): Promise<DiscogsCollectionItem[]> {
     )}/collection/folders/0/releases?per_page=100&sort=added&sort_order=desc&page=${page}`
 
     const data = await discogsFetchJson<DiscogsCollectionResponse>(url)
+    if (data.pagination.page !== page) throw new Error("Unexpected Discogs page")
+    if (page === 1) expectedCount = data.pagination.items
     pages = data.pagination.pages
     items.push(...data.releases)
 
     page += 1
     // small pause between paginated requests
-    await sleep(500)
+    if (page <= pages) await sleep(500)
   }
 
+  validateCollection(items, expectedCount)
   return items
 }
 
@@ -143,9 +135,7 @@ async function readExistingOutput(): Promise<OutputData | null> {
 
 async function main() {
   if (!DISCOGS_TOKEN) {
-    console.warn(
-      "[fetch-discogs] DISCOGS_TOKEN is not set. Requests may be rate-limited or denied."
-    )
+    throw new Error("DISCOGS_TOKEN is required to sync the collection")
   }
 
   console.log(`[fetch-discogs] Fetching collection for user: ${DISCOGS_USERNAME}`)
@@ -197,6 +187,11 @@ async function main() {
     })
 
     await sleep(1500) // Increased from 1100ms to 1500ms for safety
+  }
+
+  if (existing && !collectionChanged(existing.releases, releases)) {
+    console.log("[fetch-discogs] Collection unchanged. Keeping existing order and fetchedAt.")
+    return
   }
 
   const out: OutputData = {

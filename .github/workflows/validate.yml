@@ -19,6 +19,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test:server
+      - run: npm run test:discogs
       - run: npm run check --workspace studio
       - run: npm run test:publishing
       - run: npm run build:studio

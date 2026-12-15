@@ -27,6 +27,15 @@ type ReleaseWithPalette = Release & {
 const GRID_COLUMNS = 5
 const PALETTE_SIZE = 4
 
+// Repeatable palette initialization and annealing for identical cover art.
+function seededRandom() {
+  let state = 42
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0
+    return state / 4294967296
+  }
+}
+
 // ============================================================================
 // Color Space Utilities (RGB <-> XYZ <-> CIELAB)
 // ============================================================================
@@ -109,15 +118,16 @@ function kMeansClustering(pixels: RGBPoint[], k: number, maxIterations = 15): RG
   if (pixels.length === 0) return [[128, 128, 128]]
   if (pixels.length <= k) return pixels
 
+  const random = seededRandom()
   // Initialize centroids (K-means++)
   const centroids: RGBPoint[] = []
-  centroids.push(pixels[Math.floor(Math.random() * pixels.length)])
+  centroids.push(pixels[Math.floor(random() * pixels.length)])
   
   while (centroids.length < k) {
     const distances = pixels.map(p => Math.min(...centroids.map(c => Math.pow(rgbDistance(p, c), 2))))
     const totalDist = distances.reduce((sum, d) => sum + d, 0)
     
-    let r = Math.random() * totalDist
+    let r = random() * totalDist
     for (let i = 0; i < pixels.length; i++) {
       r -= distances[i]
       if (r <= 0) {
@@ -274,6 +284,8 @@ function calculateGridEnergy(grid: ReleaseWithPalette[]): number {
 function simulatedAnnealingSort(releases: ReleaseWithPalette[]): ReleaseWithPalette[] {
   console.log(`[sort-by-color] Starting Simulated Annealing Optimization...`)
   
+  if (releases.length < 2) return releases
+  const random = seededRandom()
   // 1. Initial rough sort to give a good starting point
   // Sort by Hue first, then Lightness to group similar colors initially
   let currentGrid = [...releases].sort((a, b) => {
@@ -304,8 +316,8 @@ function simulatedAnnealingSort(releases: ReleaseWithPalette[]): ReleaseWithPale
   let iter = 0
   while (temp > minTemp && iter < maxIterations) {
     // Pick two random indices to swap
-    const idx1 = Math.floor(Math.random() * currentGrid.length)
-    const idx2 = Math.floor(Math.random() * currentGrid.length)
+    const idx1 = Math.floor(random() * currentGrid.length)
+    const idx2 = Math.floor(random() * currentGrid.length)
 
     if (idx1 === idx2) continue
 
@@ -320,7 +332,7 @@ function simulatedAnnealingSort(releases: ReleaseWithPalette[]): ReleaseWithPale
     const delta = newEnergy - currentEnergy
 
     // Acceptance probability
-    if (delta < 0 || Math.random() < Math.exp(-delta / temp)) {
+    if (delta < 0 || random() < Math.exp(-delta / temp)) {
       currentGrid = tempGrid
       currentEnergy = newEnergy
 
@@ -355,6 +367,7 @@ async function main() {
   
   console.log(`[sort-by-color] Processing ${data.releases.length} albums...`)
   
+  data.releases.sort((a, b) => a.instance_id - b.instance_id)
   const releasesWithPalettes: ReleaseWithPalette[] = []
   
   // Parallel processing with concurrency limit could be faster, but sequential is safer for rate limits/memory

@@ -10,9 +10,18 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: discogs-collection
+  cancel-in-progress: false
+
 jobs:
   update-collection:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      deployment: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,12 +36,9 @@ jobs:
 
       - name: Fetch latest Discogs collection
         env:
-          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN || secrets.NEXT_PUBLIC_DISCOGS_TOKEN }}
           DISCOGS_USERNAME: edengloria
         run: npm run fetch-discogs
-
-      - name: Sort by color gradient
-        run: npm run sort-by-color
 
       - name: Check for changes
         id: check_changes
@@ -44,6 +50,10 @@ jobs:
             echo "changed=true" >> $GITHUB_OUTPUT
             echo "Changes detected in collection"
           fi
+
+      - name: Sort by color gradient
+        if: steps.check_changes.outputs.changed == 'true'
+        run: npm run sort-by-color
 
       - name: Commit and push if changed
         if: steps.check_changes.outputs.changed == 'true'
@@ -59,7 +69,7 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            github.rest.actions.createWorkflowDispatch({
+            await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: 'deploy.yml',

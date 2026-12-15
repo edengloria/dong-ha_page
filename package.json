@@ -26,6 +26,7 @@
     "test:zoom": "node scripts/check-scene-zoom.mjs",
     "predev": "node scripts/prepare-thorvg.mjs",
     "prebuild": "node scripts/prepare-thorvg.mjs",
+    "test:discogs": "tsx --test scripts/tests/discogs.test.ts",
     "test:server": "node --test scripts/tests/preferences.test.mjs"
   },
   "dependencies": {
