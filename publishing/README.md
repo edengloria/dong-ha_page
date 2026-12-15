@@ -102,9 +102,18 @@ at the root. Old migrated records are retained privately and hidden from pickers
 
 ## Writing and publishing
 
-1. Open Studio, sign in with GitHub and create a Post.
+1. Open https://studio.dhsh.in/studio/, sign in with the same authorized account
+   on each device, and create a Post with **Posts**. Studio autosaves drafts to
+   Sanity. Before leaving, wait for Studio to finish saving, then reopen the
+   same post from **Drafts** on the other device. The list opens newest-edited
+   drafts first. Do not use Publish merely to save a draft.
 2. Write ordinary paragraphs using the heading, list, link and formatting toolbar.
-3. Paste a screenshot at the cursor with Ctrl+V or use the image picker/drop target.
+3. On mobile, place the cursor in **Article** and use its insert menu →
+   **Figure / image**, then select a file from the device. On desktop, you can
+   also paste a screenshot at the cursor with Ctrl+V or use the image picker/drop
+   target. Add multiple figure blocks for images between paragraphs. Uploaded
+   asset URLs are public before article publication; redact company or personal
+   details before upload.
    Add alt text and captions; scientific images retain their aspect ratio.
 4. Insert equation, code, table, figure or callout blocks. Equations provide live
    KaTeX preview, tables accept tab-separated cells and references are reusable.

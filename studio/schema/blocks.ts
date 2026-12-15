@@ -46,6 +46,7 @@ export const blocks = [
   ], preview: { prepare: () => ({ title: 'Angular Spectrum Demo', subtitle: 'Registered component · no CMS scripts' }) } }),
   defineType({
     name: 'figure', title: 'Figure / image', type: 'image',
+    description: '사진을 선택하거나 드롭하세요. 이미지 주소는 글을 발행하기 전에도 공개로 접근할 수 있습니다.',
     options: { hotspot: false, accept: 'image/png,image/jpeg,image/webp,image/gif,image/avif' },
     validation: rule => rule.custom(validateFigurePresence),
     fields: [
