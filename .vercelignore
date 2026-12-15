@@ -1,4 +1,5 @@
-.git
+# Keep Git history available until the Studio change check has run.
+pnpm-lock.yaml
 .visual-baseline
 out
 node_modules

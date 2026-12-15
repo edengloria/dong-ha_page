@@ -1,9 +1,14 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
+
+test("Vercel keeps the Git checkout for the pre-install comparison", () => {
+  const ignore = readFileSync(".vercelignore", "utf8")
+  assert.doesNotMatch(ignore, /^\s*\/?\.git\/?\s*$/m)
+})
 
 test("Vercel compares all Studio inputs since the last successful main build", t => {
   const cwd = mkdtempSync(join(tmpdir(), "studio-build-"))
