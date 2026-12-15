@@ -32,12 +32,18 @@ export function mountRecords(root: ParentNode = document) {
     if (active && active !== card) state(active, "")
     active = card
     state(card, "Searching…")
-    const key = `${card.dataset.record}:${card.dataset.query}`
+    const key = card.dataset.record!
     let data = cache.get(key)
     if (!data) {
       const controller = new AbortController(); search = controller
       try {
-        data = await searchItunesPreview(createPreviewSearchPlan({ album: card.dataset.album!, artist: card.dataset.artist!, preferredQuery: card.dataset.query || "", customQuery: card.dataset.customQuery }), controller.signal) || undefined
+        data = await searchItunesPreview(createPreviewSearchPlan({
+          album: card.dataset.album!,
+          artist: card.dataset.artist!,
+          customQuery: card.dataset.customQuery,
+          selectedTitle: card.dataset.selectedTitle,
+          tracks: JSON.parse(card.dataset.tracks || "[]"),
+        }), controller.signal) || undefined
         if (id !== request || active !== card || controller.signal.aborted) return
         if (!data) { state(card, "No preview", "Retry preview"); return }
         cache.set(key, data)

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Image from "@/components/content/image"
 import { ExternalLink, Loader2, Music2, Save, Shield } from "lucide-react"
 
@@ -10,23 +10,13 @@ import {
   getTrackPreferences,
   type TrackPreferences,
 } from "@/lib/discogs"
-import {
-  createPreviewSearchPlan,
-  findBestPreviewMatch,
-} from "@/lib/music-preview"
+import { createPreviewSearchPlan, type ITunesResult } from "@/lib/music-preview"
+import { searchItunesMatches } from "@/lib/itunes-preview"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
-
-type ITunesResult = {
-  trackName?: string
-  artistName?: string
-  collectionName?: string
-  previewUrl?: string
-  trackViewUrl?: string
-}
 
 type SavePreferencesResponse = { ok: boolean; error?: string }
 
@@ -77,9 +67,6 @@ export default function DiscogsAdminPage() {
       )
     }
     setCustomSearchQuery(pref?.customSearchQuery ?? "")
-    setPreviewResults(null)
-    setPreviewError(null)
-    setPreviewQuery("")
   }, [selectedReleaseId, selectedRelease, prefs])
 
   const handleLogin = () => {
@@ -106,90 +93,40 @@ export default function DiscogsAdminPage() {
     return selectedRelease.tracks[selectedTrackIndex]?.title ?? ""
   }, [selectedRelease, selectedTrackIndex])
 
+  const previewSearch = useRef<AbortController | null>(null)
+  useEffect(() => {
+    setIsPreviewing(false)
+    setPreviewResults(null)
+    setPreviewQuery("")
+    setPreviewError(null)
+    return () => previewSearch.current?.abort()
+  }, [selectedReleaseId, effectiveSelectedTrackTitle, customSearchQuery])
+
   const runPreview = async () => {
     if (!selectedRelease) return
 
-    const originalArtist = selectedRelease.artist || ""
-    const originalAlbum = selectedRelease.title
-    const customQuery = (customSearchQuery || "").trim()
-    const preferredQuery =
-      customQuery || `${originalArtist} ${effectiveSelectedTrackTitle}`.trim()
+    previewSearch.current?.abort()
+    const controller = new AbortController()
+    previewSearch.current = controller
     const plan = createPreviewSearchPlan({
-      album: originalAlbum,
-      artist: originalArtist,
-      customQuery,
-      preferredQuery,
+      album: selectedRelease.title,
+      artist: selectedRelease.artist,
+      customQuery: customSearchQuery.trim(),
+      selectedTitle: selectedRelease.tracks.length ? effectiveSelectedTrackTitle : undefined,
+      tracks: selectedRelease.tracks.map(track => track.title),
     })
-
-    if (!preferredQuery) return
 
     setIsPreviewing(true)
     setPreviewError(null)
     setPreviewResults(null)
-    setPreviewQuery(preferredQuery)
-
+    setPreviewQuery(plan.searchStrategies[0] ?? "")
     try {
-      if (customQuery) {
-        const res = await fetch(
-          `https://itunes.apple.com/search?term=${encodeURIComponent(customQuery)}&entity=song&limit=5&country=kr`
-        )
-        if (!res.ok) throw new Error(`iTunes search failed: ${res.status}`)
-        const data = (await res.json()) as { results?: ITunesResult[] }
-        const results = (data.results ?? []).filter((r) => Boolean(r.previewUrl))
-        setPreviewResults(results.length > 0 ? results : null)
-        return
-      }
-
-      const allResults: ITunesResult[] = []
-      let bestMatch: { result: ITunesResult; score: number } | null = null
-
-      for (const query of plan.searchStrategies) {
-        try {
-          const res = await fetch(
-            `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=5&country=kr`
-          )
-          if (!res.ok) continue
-
-          const data = (await res.json()) as { results?: ITunesResult[] }
-          const results: ITunesResult[] = data.results || []
-
-          allResults.push(...results.filter((result) => result.previewUrl))
-
-          const matchedPreview = findBestPreviewMatch(results, plan)
-          if (matchedPreview?.url) {
-            const matchedResult = results.find(
-              (result) => result.previewUrl === matchedPreview.url
-            )
-
-            if (matchedResult?.previewUrl) {
-              bestMatch = { result: matchedResult, score: 1 }
-            }
-          }
-
-          if (bestMatch) {
-            break
-          }
-        } catch {
-          continue
-        }
-      }
-
-      const sortedResults: ITunesResult[] = []
-      if (bestMatch) {
-        sortedResults.push(bestMatch.result)
-        const otherResults = allResults.filter(
-          (result) => result.previewUrl !== bestMatch?.result.previewUrl
-        )
-        sortedResults.push(...otherResults.slice(0, 4))
-      } else {
-        sortedResults.push(...allResults.slice(0, 5))
-      }
-
-      setPreviewResults(sortedResults.length > 0 ? sortedResults : null)
+      const results = await searchItunesMatches(plan, controller.signal)
+      if (!controller.signal.aborted) setPreviewResults(results.slice(0, 5))
     } catch (e) {
-      setPreviewError(e instanceof Error ? e.message : "Preview failed.")
+      if (!controller.signal.aborted) setPreviewError(e instanceof Error ? e.message : "Preview failed.")
     } finally {
-      setIsPreviewing(false)
+      if (!controller.signal.aborted) setIsPreviewing(false)
     }
   }
 

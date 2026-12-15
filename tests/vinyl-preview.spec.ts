@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test("empty KR search falls back and blocked hover has a working play button", async ({ page }) => {
+test("empty US search falls back and blocked hover has a working play button", async ({ page }) => {
   // Browser/media-engagement policy varies across runners. Deny until a click;
   // the explicit retry and subsequent hover use real WAV playback.
   await page.addInitScript(() => {
@@ -48,7 +48,7 @@ test("empty KR search falls back and blocked hover has a working play button", a
   await page.route("https://itunes.apple.com/search?*", async (route) => {
     const country = new URL(route.request().url()).searchParams.get("country")!
     countries.push(country)
-    await route.fulfill({ json: { results: country === "kr" ? [] : results } })
+    await route.fulfill({ json: { results: country === "us" ? [] : results } })
   })
   await page.goto("/gallery/vinyl/")
   const card = page.locator("div.group.cursor-pointer").first()
@@ -56,7 +56,7 @@ test("empty KR search falls back and blocked hover has a working play button", a
   await expect(card.locator("[data-preview-status]")).toHaveText("Click Play to listen")
   await expect(card.getByRole("button", { name: "Play preview", exact: true })).toBeVisible()
   await test.info().attach("blocked-preview-control", { body: await card.screenshot(), contentType: "image/png" })
-  expect(countries).toEqual(["kr", "us"])
+  expect(countries).toEqual(["us", "us", "us", "jp"])
   await card.getByRole("button", { name: "Play preview", exact: true }).click()
   await expect.poll(() => page.evaluate(() => {
     const audio = Reflect.get(window, "lastPreviewAudio") as HTMLAudioElement
@@ -72,7 +72,7 @@ test("empty KR search falls back and blocked hover has a working play button", a
   await page.getByRole("button", { name: "Retry preview" }).click()
   await expect.poll(() => page.evaluate(() => !(Reflect.get(window, "lastPreviewAudio") as HTMLAudioElement).paused)).toBe(true)
   await expect(page.getByRole("button", { name: "Retry preview" })).toHaveCount(0)
-  expect(countries).toEqual(["kr", "us"])
+  expect(countries).toEqual(["us", "us", "us", "jp"])
 })
 
 test("transient search errors can be retried without reloading", async ({ page }) => {
@@ -120,4 +120,21 @@ test("mobile preview can be played, stopped and played again", async ({ page }) 
   await expect.poll(() => page.evaluate(() => (Reflect.get(window, "lastPreviewAudio") as HTMLAudioElement).paused)).toBe(true)
   await sleeve.click()
   await expect.poll(() => page.evaluate(() => !(Reflect.get(window, "lastPreviewAudio") as HTMLAudioElement).paused)).toBe(true)
+})
+
+test("a saved song wins over another track on the same record", async ({ page }) => {
+  const queries: string[] = []
+  await page.route("https://itunes.apple.com/search?*", route => {
+    const term = new URL(route.request().url()).searchParams.get("term")!
+    queries.push(term)
+    return route.fulfill({ json: { results: [
+      { previewUrl, artistName: "Eagles", trackName: "Take It Easy", collectionName: "Eagles Live" },
+      { previewUrl: previewUrl + "#live", artistName: "Eagles", trackName: "Hotel California (Live)", collectionName: "Eagles Live" },
+    ] } })
+  })
+  await page.goto("/gallery/vinyl/")
+  const card = page.locator('[data-record="4118957"]')
+  await card.getByRole("button", { name: "Play preview" }).click()
+  await expect(card.locator("[data-preview-status]")).toHaveText("Hotel California (Live) — Eagles")
+  expect(queries).toEqual(["Eagles Hotel California"])
 })
