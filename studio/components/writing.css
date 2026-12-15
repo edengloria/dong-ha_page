@@ -1,4 +1,9 @@
 /* Scope the larger writing surface to article bodies, leaving compact dialogs intact. */
 .research-editor [data-fullscreen='false'] { height: max(540px, 65vh); }
 .research-editor [data-pt-editor] { font-size: 17px; line-height: 1.75; }
-@media (max-width: 600px) { .research-editor [data-fullscreen='false'] { height: 65vh; min-height: 380px; } }
+/* Keep authoring help compact and touch-friendly; the drop/paste editor stays native. */
+.writing-help { margin-block: 0 .75rem; padding: .6rem .75rem; border: 1px solid currentColor; border-radius: .35rem; font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
+.writing-help p { margin: .2rem 0; }
+@media (max-width: 600px) {
+  .research-editor [data-fullscreen='false'] { height: 57vh; height: 57dvh; min-height: 15rem; }
+}

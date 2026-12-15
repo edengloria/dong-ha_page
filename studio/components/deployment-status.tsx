@@ -19,8 +19,8 @@ export function DeploymentStatus({ id }: { id: string }) {
         ])
         const live = response?.ok ? (await response.json()).articles?.find((item: { id: string }) => item.id === documentId) : undefined
         let next: Status
-        if (published && live?.revision === published._rev) next = { message: 'Live on dhsh.in · Published version deployed. Draft edits stay private.', href: `https://dhsh.in${postPath(published)}` }
-        else if (!published && response?.ok && !live) next = { message: 'Draft only · Not on the public website.' }
+        if (published && live?.revision === published._rev) next = { message: 'Live on dhsh.in · Published version deployed. Draft text stays private; uploaded asset URLs are public.', href: `https://dhsh.in${postPath(published)}` }
+        else if (!published && response?.ok && !live) next = { message: 'Draft text only · Not on the public website. Uploaded asset URLs are public.' }
         else if (event?.status === 'failed') next = { message: 'Deployment failed. The previous public version is unchanged. Review the build, then republish to retry.', href: event.runUrl, error: true }
         else if (['queued', 'dispatching', 'building', 'retrying', 'received'].includes(event?.status || '')) next = { message: published ? 'Published in CMS · Deployment in progress. Not live yet.' : 'Unpublished in CMS · Removal from the public website is in progress.', href: event?.runUrl }
         else next = { message: published ? 'Published in CMS · Waiting for a confirmed public deployment.' : live ? 'Draft in CMS · The previous version is still on the public website.' : 'Draft · Public deployment has not been connected yet.' }

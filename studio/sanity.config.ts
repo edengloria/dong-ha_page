@@ -9,8 +9,8 @@ import { ArticlePreview } from './components/preview'
 import { projectId, dataset, apiVersion } from '../lib/publishing/types'
 
 const structure: StructureResolver = S => S.list().title('dhsh.in').items([
+  S.listItem().title('Drafts').child(S.documentList().apiVersion(apiVersion).title('Drafts').filter('_type == "post" && _id in path("drafts.**")').defaultOrdering([{ field: '_updatedAt', direction: 'desc' }])),
   S.documentTypeListItem('post').title('Posts'),
-  S.listItem().title('Drafts').child(S.documentList().apiVersion(apiVersion).title('Drafts').filter('_type == "post" && _id in path("drafts.**")')),
   S.listItem().title('Korean').child(S.documentList().apiVersion(apiVersion).title('Korean posts').filter('_type == "post" && language == "ko"')),
   S.listItem().title('English').child(S.documentList().apiVersion(apiVersion).title('English posts').filter('_type == "post" && language == "en"')),
   S.divider(),
