@@ -69,12 +69,14 @@ test('flat blog and compact home navigation retain working article and collectio
   }
   await page.goto('/')
   await expect(page.locator('.directory li')).toHaveCount(3)
-  await expect(page.locator('.directory a')).toHaveText(['Home', 'Publications', 'Projects', 'Photos', 'Vinyl'])
+  await expect(page.locator('.directory a')).toHaveText(['Home', 'Projects', 'Publications', 'Photos', 'Vinyl'])
   await expect(page.locator('.sidebar-extras a').last()).toHaveText('Blog')
   await expect(page.locator('.sidebar-extras a').last()).toHaveAttribute('href', '/blog/')
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Projects' }).click()
   await expect(page).toHaveURL(/\/projects\/$/)
   await expect(page.locator('.directory [aria-current="page"]')).toHaveText('Projects')
+  const menuRows = await page.locator('.directory li').evaluateAll(rows => rows.map(row => row.clientHeight))
+  expect(new Set(menuRows).size).toBe(1)
   await expect(page.locator('#pado')).toBeVisible()
   for (const route of ['/about/', '/blog/']) {
     const response = await page.goto(route)

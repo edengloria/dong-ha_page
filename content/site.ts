@@ -20,7 +20,7 @@ export const siteConfig = {
 } as const
 
 export const primaryNavigation: NavigationItem[][] = [
-  [{ label: "Home", href: "/" }],
-  [{ label: "Publications", href: "/publications" }, { label: "Projects", href: "/projects" }],
+  [{ label: "Home", href: "/" }, { label: "Projects", href: "/projects" }],
+  [{ label: "Publications", href: "/publications" }],
   [{ label: "Photos", href: "/gallery/photos" }, { label: "Vinyl", href: "/gallery/vinyl" }],
 ]
