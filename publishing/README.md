@@ -144,6 +144,21 @@ canonical slug remain in Studio for editing and republishing.
 
 ## Production authoring deployment
 
+Connect only `edengloria/dong-ha_page` to the existing `dhsh-studio` Vercel
+project and use `main` for production. Keep system environment variables
+enabled. `vercel.json` disables Git previews and runs
+`scripts/ignore-studio-build.mjs` before installation. The script compares
+the last successful production commit against the new commit, including
+all changes in a multi-commit push. An initial deployment or an unavailable
+comparison builds the app. A skipped build can show as canceled on Vercel.
+
+Studio, the publishing server, shared draft rendering, project choices,
+and build dependencies trigger deployment. Discogs snapshots, photos, public
+navigation, and documentation alone do not. Update the input list when adding
+shared imports. Run `node --test scripts/tests/studio-build.test.mjs` locally.
+To intentionally rebuild after changing server variables, use Redeploy and
+disable the ignored build step for that run.
+
 1. Create a separate Vercel project for this repository using Node 24. Keep public
    GitHub Pages and apex DNS unchanged. The repository's vercel.json runs
    `node scripts/build-authoring.mjs` after `npm ci`, building only authoring.
