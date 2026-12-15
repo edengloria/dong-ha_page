@@ -110,6 +110,17 @@ earlier timing measurements are not new Astro performance results.
 
 ## Deployment and environment
 
+### Studio and publishing on Vercel
+
+[Studio](https://studio.dhsh.in/studio/) uses the separate `dhsh-studio` project.
+Vercel tracks `main` and checks [the Studio build inputs](scripts/ignore-studio-build.mjs)
+before installing dependencies. Studio, preview, comment API and shared build changes
+deploy automatically. Photo, vinyl, home navigation and documentation changes alone
+skip the build. See the [publishing guide](publishing/README.md#production-authoring-deployment)
+for the filter test and manual rebuild instructions.
+
+### Public website on GitHub Pages
+
 Push to `main`; GitHub Actions uses Node 24 to build and deploy `out/` to
 Pages. `public/CNAME` retains the domain. Set `PUBLIC_BASE_PATH=/subpath`
 before building for a subdirectory deployment. Local static test serving with
