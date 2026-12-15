@@ -6,6 +6,9 @@ test('the generated sitemap lists only directly reachable, self-canonical public
   expect(response.status()).toBe(200)
   const urls = parse(await response.text()).querySelectorAll('loc').map(node => node.textContent)
   expect(urls).toContain('https://dhsh.in/')
+  expect(urls).toContain('https://dhsh.in/projects/')
+  expect(urls).toContain('https://dhsh.in/gallery/vinyl/')
+  expect(urls).not.toContain('https://dhsh.in/gallery/')
   expect(urls.length).toBe(new Set(urls).size)
   for (const url of urls) {
     const canonical = new URL(url)
@@ -46,4 +49,17 @@ test('noindex utility pages remain crawlable and missing routes return the custo
   const redirect = await request.get('/publications', { maxRedirects: 0 })
   expect(redirect.status()).toBe(301)
   expect(redirect.headers().location).toBe('/publications/')
+})
+
+test('old gallery bookmarks reach the canonical vinyl page without JavaScript', async ({ browser, request }) => {
+  const doc = parse(await (await request.get('/gallery/')).text())
+  expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://dhsh.in/gallery/vinyl/')
+  expect(doc.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex')
+  expect(doc.querySelector('#main-content a')?.getAttribute('href')).toBe('/gallery/vinyl/')
+  expect(doc.querySelector('[data-record]')).toBeNull()
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  await page.goto('/gallery/')
+  await expect(page).toHaveURL(/\/gallery\/vinyl\/$/)
+  await expect(page.locator('.record-index')).toBeVisible()
+  await page.close()
 })

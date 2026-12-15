@@ -14,6 +14,7 @@ test("inner pages retain sidebar decorations above panels and home restores the 
   await page.locator('.directory a[href="/"]').click()
   await expect(page.locator(".scene-foreground .scene-sprite:visible")).toHaveCount(foregroundCount)
   await page.goto("/gallery/")
+  await expect(page).toHaveURL(/\/gallery\/vinyl\/$/)
   await expect(page.locator(".scene-foreground .scene-sprite:visible")).toHaveCount(3)
   await page.goto("/scene-editor/")
   await expect(page.locator(".scene-foreground .scene-sprite:visible")).toHaveCount(foregroundCount)

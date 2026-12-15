@@ -6,7 +6,7 @@ test("public pages navigate as complete documents without framework scripts", as
   await page.emulateMedia({ reducedMotion: "reduce" })
   const scripts: string[] = [], requests: string[] = []
   page.on("request", (req) => { requests.push(req.url()); if (req.resourceType() === "script") scripts.push(req.url()) })
-  for (const path of ["/", "/publications/", "/gallery/", "/gallery/photos/", "/gallery/vinyl/"]) {
+  for (const path of ["/", "/publications/", "/projects/", "/gallery/photos/", "/gallery/vinyl/"]) {
     const response = await page.goto(path, { waitUntil: "networkidle" })
     const html = await response!.text()
     expect(html).not.toMatch(/__next_f|\/_next\/.*?\.js/)

@@ -1,4 +1,20 @@
 ---
-import PublicDocument from "../../layouts/PublicDocument.astro"
+import { siteConfig } from "@/content/site"
+import { withBasePath } from "@/lib/paths"
+
+// GitHub Pages serves static HTML. Keep old bookmarks usable without JavaScript.
+const target = withBasePath("/gallery/vinyl/")
 ---
-<PublicDocument path="/gallery/" kind="records" title="Gallery" description="Gallery index for Dong-Ha Shin, featuring vinyl and photographs." />
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Vinyl collection | Dong-Ha Shin</title>
+    <link rel="canonical" href={new URL(target, siteConfig.url).href} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={"0; url=" + target} />
+  </head>
+  <body data-document-page="/gallery/">
+    <main id="main-content"><a href={target}>Go to the vinyl collection</a></main>
+  </body>
+</html>

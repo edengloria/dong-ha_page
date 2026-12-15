@@ -19,12 +19,8 @@ export const siteConfig = {
   copyrightYear: "2025",
 } as const
 
-export const primaryNavigation: NavigationItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Research", href: "/publications" },
-  { label: "Photos", href: "/gallery/photos" },
-  { label: "Records", href: "/gallery/vinyl" },
-  { label: "Projects", href: "/projects" },
-  { label: "Blog", href: "/blog" },
-  { label: "About", href: "/about" },
+export const primaryNavigation: NavigationItem[][] = [
+  [{ label: "Home", href: "/" }],
+  [{ label: "Publications", href: "/publications" }, { label: "Projects", href: "/projects" }],
+  [{ label: "Photos", href: "/gallery/photos" }, { label: "Vinyl", href: "/gallery/vinyl" }],
 ]

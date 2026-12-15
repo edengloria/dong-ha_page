@@ -4,7 +4,7 @@ import visualLayout from "./visual-layout.fixture.json"
 const routes = [
   { path: "/", slug: "home" },
   { path: "/publications", slug: "publications" },
-  { path: "/gallery", slug: "gallery" },
+  { path: "/projects", slug: "projects" },
   { path: "/gallery/photos", slug: "gallery-photos" },
   { path: "/gallery/vinyl", slug: "gallery-vinyl" },
 ] as const
