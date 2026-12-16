@@ -24,8 +24,8 @@
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
     "test:zoom": "node scripts/check-scene-zoom.mjs",
-    "predev": "node scripts/prepare-thorvg.mjs",
-    "prebuild": "node scripts/prepare-thorvg.mjs && tsx scripts/prepare-record-covers.ts",
+    "predev": "node scripts/prepare-thorvg.mjs && tsx scripts/prepare-prints.ts",
+    "prebuild": "node scripts/prepare-thorvg.mjs && tsx scripts/prepare-prints.ts && tsx scripts/prepare-record-covers.ts",
     "test:discogs": "tsx --test scripts/tests/discogs.test.ts scripts/tests/music-preview.test.ts",
     "test:server": "node --test scripts/tests/preferences.test.mjs"
   },

@@ -58,10 +58,10 @@ export async function renderBody(post: Pick<Post, 'body' | 'references'> & Parti
   function figure(value: Figure) {
     const asset = imageAsset(value)
     if (!asset) return '<p class="content-placeholder">Add a figure image in Studio.</p>'
-    const widths = [...new Set([480, 768, 1200, 1600, 2400, 3200, asset.width].filter(width => width <= Math.min(asset.width, 4000)))].sort((a, b) => a - b)
+    const widths = [...new Set([320, 480, 640, 768, 960, 1200, 1600, 2400, 3200, asset.width].filter(width => width <= Math.min(asset.width, 4000)))].sort((a, b) => a - b)
     const src = `${asset.url}?w=${Math.min(asset.width, 1600)}&fit=max&auto=format&q=90`
     const srcset = widths.map(width => `${asset.url}?w=${width}&fit=max&auto=format&q=90 ${width}w`).join(', ')
-    const image = `<img src="${escapeHtml(src)}" srcset="${escapeHtml(srcset)}" sizes="(max-width: 800px) calc(100vw - 40px), ${value.layout === 'wide' || value.layout === 'full' ? '1120px' : '760px'}" width="${asset.width}" height="${asset.height}" alt="${escapeHtml(value.alt)}" loading="lazy" decoding="async">`
+    const image = `<img src="${escapeHtml(src)}" srcset="${escapeHtml(srcset)}" sizes="auto, (max-width: 800px) calc(100vw - 40px), ${value.layout === 'wide' || value.layout === 'full' ? '1120px' : '760px'}" width="${asset.width}" height="${asset.height}" alt="${escapeHtml(value.alt)}" loading="lazy" decoding="async">`
     const number = figureNumbers.get(value._key)
     const credit = value.credit ? `<span class="figure-credit">${safeUrl(value.creditUrl) ? `<a href="${escapeHtml(safeUrl(value.creditUrl))}" rel="noopener noreferrer">${escapeHtml(value.credit)}</a>` : escapeHtml(value.credit)}</span>` : ''
     return `<figure id="${anchor('figure', value._key)}" class="research-figure layout-${['wide', 'full'].includes(value.layout || '') ? value.layout : 'normal'}">${value.expandable !== false ? `<a class="figure-expand" href="${asset.url}" target="_blank" rel="noopener noreferrer" aria-label="View full-resolution figure: ${escapeHtml(value.alt || value.caption)}">${image}</a>` : image}<figcaption>${number ? `<strong>Figure ${number.number}.</strong> ` : ''}${escapeHtml(value.caption)}${credit}</figcaption></figure>`

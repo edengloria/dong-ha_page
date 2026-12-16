@@ -10,11 +10,13 @@ if (section) {
   let next: string | null = null, loading = false
   const text = (tag: string, value: string) => { const node = document.createElement(tag); node.textContent = value; return node }
   const hidden = (name: string, value: string) => { const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = value; return input }
+  let formatter: Intl.DateTimeFormat | undefined
   function render(entry: Entry) {
     const li = document.createElement('li')
     li.id = entry._id.replace('.', '-')
     const date = document.createElement('time'); date.dateTime = entry.createdAt
-    date.textContent = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(entry.createdAt))
+    formatter ??= new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' })
+    date.textContent = formatter.format(new Date(entry.createdAt))
     li.append(text('strong', entry.name), date, text('p', entry.message))
     const details = document.createElement('details'), form = document.createElement('form')
     form.className = 'comment-delete'; form.action = endpoint; form.method = 'post'
@@ -41,8 +43,9 @@ if (section) {
       const response = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(15000) })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || t.loadFailed)
-      if (!append) list.replaceChildren()
-      for (const entry of result.entries as Entry[]) list.append(render(entry))
+      const rows = (result.entries as Entry[]).map(render)
+      if (append) list.append(...rows)
+      else list.replaceChildren(...rows)
       next = result.next; more.hidden = !next
       status.textContent = list.children.length ? '' : t.emptyComments
     } catch (error) { status.textContent = error instanceof Error ? error.message : t.loadFailed }

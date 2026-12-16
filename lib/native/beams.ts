@@ -22,6 +22,11 @@ export function mountBeams(host: HTMLElement) {
   const fixedTime = import.meta.env.DEV || (typeof __VISUAL_FIXTURE__ !== 'undefined' && __VISUAL_FIXTURE__)
     ? new URLSearchParams(location.search).get("beamTime") : null
 
+  if (fixedTime === null && document.documentElement.hasAttribute("data-lightweight")) {
+    host.dataset.renderer = "static"
+    return () => {}
+  }
+
   function destroyScene() {
     cancelAnimationFrame(raf)
     // Release textures while the renderer's context still exists. Context-loss
@@ -39,8 +44,11 @@ export function mountBeams(host: HTMLElement) {
   function resize() {
     if (!canvas || !element) return
     const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (innerWidth * innerHeight))) * QUALITY[quality]
-    width = Math.max(1, Math.floor(innerWidth * scale))
-    height = Math.max(1, Math.floor(innerHeight * scale))
+    const nextWidth = Math.max(1, Math.floor(innerWidth * scale))
+    const nextHeight = Math.max(1, Math.floor(innerHeight * scale))
+    if (element.width === nextWidth && element.height === nextHeight && width === nextWidth && height === nextHeight) return
+    width = nextWidth
+    height = nextHeight
     canvas.resize(width, height)
     element.style.width = "100%"
     element.style.height = "100%"
@@ -53,13 +61,14 @@ export function mountBeams(host: HTMLElement) {
       if (index >= COUNTS[quality]) { picture.opacity(0); return }
       const phase = index * 2.39996
       const angle = -.48 + Math.sin(seconds * .08 + phase) * .045
+      const cos = Math.cos(angle), sin = Math.sin(angle)
       const sx = width * (.095 + (index % 3) * .023) / 96
       const sy = height * 2.7 / 512
       const x = ((index / COUNTS[quality] * 1.5 + seconds * .009) % 1.5 - .25) * width
       const y = -height * .8 + Math.sin(seconds * .12 + phase) * height * .14
       picture.transform({
-        e11: Math.cos(angle) * sx, e12: -Math.sin(angle) * sy, e13: x,
-        e21: Math.sin(angle) * sx, e22: Math.cos(angle) * sy, e23: y,
+        e11: cos * sx, e12: -sin * sy, e13: x,
+        e21: sin * sx, e22: cos * sy, e23: y,
         e31: 0, e32: 0, e33: 1,
       }).opacity(Math.round(65 + 35 * (1 + Math.sin(seconds * .35 + phase))))
     })
@@ -75,10 +84,11 @@ export function mountBeams(host: HTMLElement) {
     if (document.hidden) return
     const elapsed = previous ? now - previous : 0
     previous = now
-    if (elapsed > 0 && elapsed < 250) { samples++; if (elapsed > 24) slow++ }
+    if (elapsed > 0) { samples++; if (elapsed > 24) slow++ }
     if (!sampleStart) sampleStart = now
     if (now - sampleStart > 3000) {
-      if (samples > 60 && slow / samples > .15) {
+      // Do not require 60 frames in three seconds: the slowest GPUs never reach that.
+      if (samples >= 3 && slow / samples > .15) {
         if (quality < 2) { quality++; resize() } else fps = 30
       }
       sampleStart = now; slow = 0; samples = 0
@@ -95,7 +105,11 @@ export function mountBeams(host: HTMLElement) {
     previous = 0; sampleStart = 0; slow = 0; samples = 0
     if (disposed) return
     if (motion.matches && fixedTime === null) { fallback(); return }
-    if (!canvas || document.hidden) return
+    if (document.hidden) return
+    if (!canvas) {
+      if (host.dataset.renderer === "pending") initialize()
+      return
+    }
     if (motion.matches || fixedTime !== null) draw(fixedTime === null ? 0 : Number(fixedTime))
     else raf = requestAnimationFrame(animate)
   }
@@ -162,14 +176,31 @@ export function mountBeams(host: HTMLElement) {
     else if (canvas) resume()
     else initialize()
   }
-  initialize()
-  window.addEventListener("resize", resize)
+  // Let the browser paint the document before fetching the optional GPU engine.
+  // A background tab starts on its first visible frame.
+  let resizeFrame = 0, startFrame = 0
+  const scheduleResize = () => {
+    if (resizeFrame) return
+    resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; resize() })
+  }
+  if (fixedTime !== null || motion.matches) initialize()
+  else {
+    host.dataset.renderer = "pending"
+    startFrame = requestAnimationFrame(() => {
+      startFrame = requestAnimationFrame(() => {
+        if (!document.hidden && host.dataset.renderer === "pending") initialize()
+      })
+    })
+  }
+  window.addEventListener("resize", scheduleResize)
   document.addEventListener("visibilitychange", resume)
   motion.addEventListener("change", preferencesChanged)
   return () => {
     disposed = true
     abort.abort()
-    window.removeEventListener("resize", resize)
+    cancelAnimationFrame(startFrame)
+    cancelAnimationFrame(resizeFrame)
+    window.removeEventListener("resize", scheduleResize)
     document.removeEventListener("visibilitychange", resume)
     motion.removeEventListener("change", preferencesChanged)
     destroyScene()

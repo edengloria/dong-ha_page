@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, stat } from "node:fs/promises"
+import { copyFile, mkdir } from "node:fs/promises"
 import sharp from "sharp"
 
 await mkdir("public/vendor/thorvg", { recursive: true })
@@ -16,19 +16,5 @@ for (const [index, color] of [[83, 158, 242], [99, 119, 240], [135, 104, 238]].e
       pixels.set([...color, Math.round(alpha * 210)], (y * width + x) * 4)
     }
   }
-  await sharp(pixels, { raw: { width, height, channels: 4 } }).png().toFile(`public/asset/beams/${index}.png`)
-}
-
-// Static export cannot resize at request time. Keep originals for the viewer,
-// but serve small WebP prints to the contact sheet and homepage.
-await mkdir("public/asset/life-thumbs", { recursive: true })
-const photos = (await readdir("public/asset/life-images")).filter((name) => /\.(jpe?g|png|webp|gif)$/i.test(name))
-for (let i = 0; i < photos.length; i += 4) {
-  await Promise.all(photos.slice(i, i + 4).map(async (name) => {
-    const input = `public/asset/life-images/${name}`
-    const output = `public/asset/life-thumbs/${name}.webp`
-    const cached = await stat(output).catch(() => null)
-    if (cached && cached.mtimeMs >= (await stat(input)).mtimeMs) return
-    await sharp(input).rotate().resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: true }).webp({ quality: 78 }).toFile(output)
-  }))
+  await sharp(pixels, { raw: { width, height, channels: 4 } }).png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(`public/asset/beams/${index}.png`)
 }

@@ -1,15 +1,7 @@
 import { mountBeams } from "./beams"
 
 const host = document.querySelector<HTMLElement>(".beam-stage")
-// Keep the existing CSS light on small devices and metered connections.
-// The deterministic scene fixture still needs its requested renderer.
-const lightweight = navigator.hardwareConcurrency <= 2 || Reflect.get(navigator, "deviceMemory") <= 2
-  || Reflect.get(navigator, "connection")?.saveData
-if (host) {
-  if (lightweight && !(__VISUAL_FIXTURE__ && new URLSearchParams(location.search).has("beamTime"))) {
-    host.dataset.renderer = "static"
-  } else mountBeams(host)
-}
+if (host) mountBeams(host)
 if (document.querySelector("[data-photo-index]")) import("./photos").then(({ mountPhotos }) => mountPhotos()).catch(() => {})
 if (document.querySelector("[data-record]")) import("./records").then(({ mountRecords }) => {
   mountRecords()

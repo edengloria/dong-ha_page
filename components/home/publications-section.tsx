@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react"
 import Image from "@/components/content/image"
+import { paperWidths, printSet } from "@/lib/prints"
 import { publications } from "@/content/publications"
 import { cn, withBasePath } from "@/lib/utils"
 
@@ -48,7 +49,8 @@ export function PublicationsSection({
                       alt={pub.title}
                       fill
                       className="object-cover"
-                      sizes="(max-width: 1024px) 100vw, 14rem"
+                      srcSet={printSet(pub.image, paperWidths)}
+                      sizes="auto, (min-width: 1024px) 14rem, 100vw"
                     />
                   </div>
                 </div>

@@ -15,7 +15,14 @@ Astro renders the existing React presentation components at build time. The
 two-panel layout, saved scene coordinates, mobile layout, content and URLs are
 preserved. Links perform ordinary document navigation. Photo pagination and
 record details work without JavaScript; native modules add photo expansion,
-hover/Play/Retry audio, local scene previews and continuously moving beams.
+hover/Play/Retry audio, local scene previews and moving beams.
+
+The portfolio and blog use still water and skip the GPU engine when the
+browser reports at most two logical cores, at most 2 GB of memory, a 2G
+connection or data saver. Reduced motion also keeps the scene still.
+The build generates responsive WebP copies for the sidebar, publications
+and photo index. The viewer and scientific figure links retain the original
+targets. Editor controls load their stylesheet only on the scene editor.
 
 ## Setup
 
@@ -33,6 +40,15 @@ npm run start
 the generated documents and the entire reachable public JavaScript graph,
 including lazy imports, for framework leakage. It writes sizes and route
 information to `out/document-build.json`. It does not rewrite HTML.
+
+## Measuring public pages
+
+Run `node scripts/profile-pages.mjs https://dhsh.in` with Chrome installed.
+The default uses a fresh context per route, a 390px viewport, 4x CPU slowdown
+and simulated 2-core / 2 GB browser hints. Append `--desktop` for 1440px at
+native CPU speed. The report includes transferred bytes, paint time, long tasks
+and failed requests. Compare runs on the same connection and check errors first.
+The local preview server does not use the same compression as GitHub Pages.
 
 ## Structure
 

@@ -35,6 +35,7 @@ next-env.d.ts
 /public/vendor/thorvg/
 /public/asset/beams/
 /public/asset/life-thumbs/
+/public/asset/prints/
 /public/asset/record-covers/
 
 # Exploratory WebP candidates; original GIFs performed better in decode traces.

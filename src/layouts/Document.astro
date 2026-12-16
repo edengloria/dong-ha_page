@@ -3,7 +3,7 @@ import "../styles/global.css"
 import { createMetadata, type PageMetadata } from "@/lib/metadata"
 import { profile } from "@/content/profile"
 import { siteConfig } from "@/content/site"
-import { withBasePath } from "@/lib/paths"
+import PageResources from '../components/PageResources.astro'
 import Analytics from "../components/Analytics.astro"
 
 interface Props extends PageMetadata { interactive?: boolean }
@@ -23,7 +23,7 @@ const verification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION
     <meta name="creator" content={profile.name} />
     <meta name="keywords" content={siteConfig.keywords.join(",")} />
     <link rel="canonical" href={meta.canonical} />
-    <link rel="icon" type="image/png" href={withBasePath("/icon.png")} />
+    <PageResources />
     {meta.noindex && <meta name="robots" content="noindex, nofollow" />}
     {path === '/' && verification && <meta name="google-site-verification" content={verification} />}
     <meta property="og:title" content={meta.title} />

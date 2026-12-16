@@ -1,4 +1,5 @@
 import Image from "@/components/content/image"
+import { portraitWidths, printSet } from "@/lib/prints"
 import { profile } from "@/content/profile"
 import { withBasePath } from "@/lib/paths"
 import { SiteFooter } from "@/components/layout/site-footer"
@@ -9,7 +10,7 @@ export function SiteSidebar() {
   return <aside className="desk-sidebar">
     <SceneSlot anchor="sidebar" />
     <div className="sidebar-body">
-      <div className="portrait-print"><div className="relative aspect-square"><Image src={withBasePath(profile.portrait)} alt={profile.heroAlt} fill priority className="object-cover" sizes="160px" /></div></div>
+      <div className="portrait-print"><div className="relative aspect-square"><Image src={withBasePath(profile.portrait)} alt={profile.heroAlt} fill priority className="object-cover" srcSet={printSet(profile.portrait, portraitWidths)} sizes="(max-width: 900px) 94px, 160px" /></div></div>
       <div><p className="sidebar-name">{profile.name}<br /><span className="text-sm font-normal">신동하</span></p><p className="sidebar-role">{profile.role}<br />{profile.location}</p></div>
       <a className="meta-link text-[11px] break-all" href={`mailto:${profile.email}`}>{profile.email}</a>
       <SiteNavbar />

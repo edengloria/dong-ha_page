@@ -33,19 +33,25 @@ import { withBasePath } from '../../../lib/paths'
     status.textContent = t.searching
     try {
       engine ||= import(/* @vite-ignore */ form.dataset.index!)
-      const results = await (await engine).search(query, { filters: { language } })
+      const index = await engine
+      if (current !== sequence) return
+      const results = await index.search(query, { filters: { language } })
+      if (current !== sequence) return
       const data = await Promise.all(results.results.slice(0, 30).map(result => result.data()))
       if (current !== sequence) return
       status.textContent = `${results.results.length} ${t.results}${results.results.length > 30 ? ` · ${t.firstResults}` : ''}`
+      const rows = document.createDocumentFragment()
+      const parser = new DOMParser()
       for (const result of data) {
         const url = new URL(result.url, location.origin)
         if (url.origin !== location.origin) continue
         const li = document.createElement('li'), heading = document.createElement('h2'), link = document.createElement('a'), excerpt = document.createElement('p')
         link.href = url.href; link.textContent = result.meta.title || url.pathname
         // Pagefind excerpts contain highlighting markup; retain only text.
-        excerpt.textContent = new DOMParser().parseFromString(result.excerpt, 'text/html').body.textContent
-        heading.append(link); li.append(heading, excerpt); list.append(li)
+        excerpt.textContent = parser.parseFromString(result.excerpt, 'text/html').body.textContent
+        heading.append(link); li.append(heading, excerpt); rows.append(li)
       }
+      list.append(rows)
       history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(query)}`)
     } catch { if (current === sequence) status.textContent = t.searchFailed }
   }

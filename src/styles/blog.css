@@ -48,7 +48,8 @@ body[data-reading-page] { margin: 0; color: var(--ink); word-break: keep-all; ov
 .article-body hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
 .article-body :not(pre) > code { background: #f3f3f3; padding: 0 3px; font-size: .9em; }
 .research-figure, .code-block, .article-table { margin: 1.5em 0; }
-.research-figure img { display: block; max-width: 100%; width: auto; height: auto; }
+/* Keep the intrinsic width and aspect ratio while lazy figures wait to load. */
+.research-figure img { display: block; max-width: 100%; height: auto; }
 .research-figure figcaption, .code-block figcaption, .article-cover figcaption, .gallery-caption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top: 8px; }
 .figure-credit { display: block; }
 .figure-expand { display: block; cursor: zoom-in; }

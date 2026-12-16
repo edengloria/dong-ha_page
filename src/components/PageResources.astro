@@ -1,0 +1,12 @@
+---
+import { withBasePath } from '../../lib/paths'
+---
+<link rel="icon" type="image/png" sizes="48x48" href={withBasePath('/asset/prints/icon.png')} />
+<!-- Choose the still water before the browser requests the animated texture.
+     This decision is shared by the portfolio and reading pages. -->
+<script is:inline>
+  if (navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2 ||
+      navigator.connection?.saveData || ['slow-2g', '2g'].includes(navigator.connection?.effectiveType)) {
+    document.documentElement.dataset.lightweight = ''
+  }
+</script>

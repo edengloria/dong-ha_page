@@ -1,4 +1,6 @@
-export function mountPhotos(root: ParentNode = document) {
+export function mountPhotos() {
+  const root = document.querySelector<HTMLElement>("[data-photo-index]")
+  if (!root) return
   const photos = Array.from(root.querySelectorAll<HTMLAnchorElement>("a.photo-print"))
   const abort = new AbortController()
   let dialog: HTMLDialogElement | undefined
@@ -29,10 +31,13 @@ export function mountPhotos(root: ParentNode = document) {
     document.body.append(viewer)
     viewer.showModal()
   }
-  photos.forEach((photo, index) => photo.addEventListener("click", (event) => {
+  root.addEventListener("click", event => {
+    const photo = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a.photo-print")
+    if (!photo) return
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return
-    event.preventDefault(); open(index, photo)
-  }, { signal: abort.signal }))
+    event.preventDefault()
+    open(photos.indexOf(photo), photo)
+  }, { signal: abort.signal })
   return () => { abort.abort(); dialog?.close() }
 }

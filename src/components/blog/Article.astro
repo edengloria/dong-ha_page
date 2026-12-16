@@ -35,7 +35,10 @@ const date = (value?: string) => value ? new Intl.DateTimeFormat('en-CA', { time
   import { languageOf, messages } from '../../../lib/publishing/language'
   const t = messages[languageOf(document.documentElement.lang)]
   if (document.querySelector('[data-registered-demo]')) {
-    void import('../../../lib/publishing/demos/runtime').then(module => module.mountDemos())
+    // Keep offscreen controls reachable by keyboard even before scrolling.
+    const start = () => import('../../../lib/publishing/demos/runtime').then(module => module.mountDemos())
+    if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 600 })
+    else void start()
   }
   document.addEventListener('click', async event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-code]')
