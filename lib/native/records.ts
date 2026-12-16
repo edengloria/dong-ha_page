@@ -9,6 +9,8 @@ export function mountRecords(root: ParentNode = document) {
   let active: HTMLElement | undefined, audio: HTMLAudioElement | undefined
   let search: AbortController | undefined, timer: ReturnType<typeof setTimeout> | undefined
   let request = 0, fade = 0
+  let tiltFrame = 0
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
   const mobile = () => matchMedia("(max-width: 767px), (hover: none)").matches
   const state = (card: HTMLElement, label: string, action = "Play preview") => {
     card.querySelector("[data-preview-status]")!.textContent = label
@@ -23,14 +25,29 @@ export function mountRecords(root: ParentNode = document) {
   }
   const stop = () => {
     request++; clearTimeout(timer); search?.abort(); search = undefined; releaseAudio()
-    if (active) state(active, "")
+    cancelAnimationFrame(tiltFrame)
+    if (active) {
+      state(active, "")
+      delete active.dataset.sleeve
+      active.style.removeProperty("--record-tilt")
+    }
     active = undefined
   }
+  const positionDisc = (card: HTMLElement) => {
+    const rect = card.getBoundingClientRect()
+    const grid = card.parentElement!.getBoundingClientRect()
+    card.dataset.sleeve = grid.right - rect.right < rect.width * .6 ? "left" : "right"
+  }
+  const activate = (card: HTMLElement) => {
+    if (active === card) return
+    stop()
+    active = card
+    positionDisc(card)
+  }
   const play = async (card: HTMLElement) => {
+    activate(card)
     const id = ++request
     search?.abort(); releaseAudio()
-    if (active && active !== card) state(active, "")
-    active = card
     state(card, "Searching…")
     const key = card.dataset.record!
     let data = cache.get(key)
@@ -61,7 +78,7 @@ export function mountRecords(root: ParentNode = document) {
       state(card, blocked ? "Click Play to listen" : "Playback unavailable", blocked ? "Play preview" : "Retry preview")
     }
     player.onerror = () => failed()
-    player.onended = () => { if (audio === player) { releaseAudio(); state(card, "") } }
+    player.onended = () => { if (audio === player) stop() }
     // Cached previews call play in the click event's activation window.
     player.play().then(() => {
       if (id !== request || audio !== player) { player.pause(); return }
@@ -80,22 +97,45 @@ export function mountRecords(root: ParentNode = document) {
     const opts = { signal: lifetime.signal }
     const button = card.querySelector<HTMLButtonElement>("[data-preview-button]")!
     button.hidden = false
-    card.addEventListener("pointerenter", () => {
+    const cover = card.querySelector<HTMLAnchorElement>(".record-cover")!
+    const cue = () => {
       if (mobile() || active === card) return
-      stop(); active = card; timer = setTimeout(() => { if (active === card) void play(card) }, 300)
+      activate(card)
+      timer = setTimeout(() => { if (active === card) void play(card) }, 300)
+    }
+    const tilt = ({ clientX, clientY }: PointerEvent) => {
+      if (active !== card || mobile() || reducedMotion.matches) return
+      cancelAnimationFrame(tiltFrame)
+      tiltFrame = requestAnimationFrame(() => {
+        // Measure the stationary link, keeping its hit area independent of the rotating artwork.
+        const rect = cover.getBoundingClientRect()
+        const angle = (ratio: number) => Math.max(-15, Math.min(15, (ratio - .5) * 30)).toFixed(1)
+        const y = angle((clientX - rect.left) / rect.width)
+        const x = angle(1 - (clientY - rect.top) / rect.height)
+        card.style.setProperty("--record-tilt", `perspective(800px) rotateY(${y}deg) rotateX(${x}deg)`)
+      })
+    }
+    card.addEventListener("pointerenter", cue, opts)
+    cover.addEventListener("pointerenter", tilt, opts)
+    cover.addEventListener("pointermove", tilt, opts)
+    cover.addEventListener("pointerleave", () => {
+      if (active !== card) return
+      cancelAnimationFrame(tiltFrame)
+      card.style.removeProperty("--record-tilt")
     }, opts)
     card.addEventListener("pointerleave", () => { if (!mobile() && active === card) stop() }, opts)
-    card.addEventListener("focusin", () => {
-      if (!mobile() && active !== card) { stop(); active = card; timer = setTimeout(() => { if (active === card) void play(card) }, 300) }
-    }, opts)
+    card.addEventListener("focusin", cue, opts)
     card.addEventListener("focusout", (event) => { if (!mobile() && !card.contains(event.relatedTarget as Node) && active === card) stop() }, opts)
     button.addEventListener("click", () => { clearTimeout(timer); if (active === card && audio && !audio.paused) stop(); else void play(card) }, opts)
-    card.querySelector<HTMLAnchorElement>(".record-cover")?.addEventListener("click", (event) => {
+    cover.addEventListener("click", (event) => {
       if (!mobile() || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       event.preventDefault(); clearTimeout(timer)
       if (active === card && audio && !audio.paused) stop(); else void play(card)
     }, opts)
   })
+  window.addEventListener("resize", () => {
+    if (active) positionDisc(active)
+  }, { signal: lifetime.signal })
   window.addEventListener("pagehide", stop, { signal: lifetime.signal })
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop() }, { signal: lifetime.signal })
   return () => { stop(); lifetime.abort() }

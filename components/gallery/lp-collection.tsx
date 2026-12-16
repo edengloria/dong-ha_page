@@ -15,6 +15,7 @@ export default function LPCollection({ releases, prefs }: { releases: DiscogsRel
       {releases.map((release) => {
         const preference = prefs[String(release.id)]
         const selectedTitle = preference?.selectedTrackTitle?.trim()
+        const cover = release.cover_image || withBasePath("/placeholder.svg")
         const href = withBasePath(`/gallery/vinyl/${release.instance_id}/`)
         return <div
           key={release.instance_id} className="group cursor-pointer record-card"
@@ -23,7 +24,12 @@ export default function LPCollection({ releases, prefs }: { releases: DiscogsRel
           data-tracks={selectedTitle ? undefined : JSON.stringify(release.tracks.map(track => track.title))}
         >
           <a className="record-cover aspect-square" href={href} aria-label={`${release.title} — ${release.artist}`}>
-            <Image src={release.cover_image || withBasePath("/placeholder.svg")} alt={`${release.title} cover`} width={300} height={300} loading="lazy" />
+            <span className="record-sleeve">
+              <span className="record-disc" aria-hidden="true">
+                <Image src={cover} alt="" width={64} height={64} loading="lazy" />
+              </span>
+              <Image src={cover} alt={`${release.title} cover`} width={300} height={300} loading="lazy" />
+            </span>
           </a>
           <h2><a href={href}>{release.title}</a></h2>
           <p>{release.artist}<br />{release.year || ""}</p>

@@ -1,0 +1,96 @@
+/* Only the artwork moves. The link and neighboring cards keep their hit areas. */
+.record-sleeve {
+  display: block;
+  position: relative;
+  height: 100%;
+  pointer-events: none;
+  transition: transform .5s ease-out;
+}
+
+.record-sleeve > img {
+  position: relative;
+  background: var(--scene-mainColor, #efecdf);
+  transition: box-shadow .4s ease-out;
+}
+
+.record-disc {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  display: none;
+  transition: translate .5s ease-out, display .5s allow-discrete;
+  background:
+    repeating-radial-gradient(circle, transparent 0 1px, #ffffff1c 1.5px, #0008 2px 2.5px),
+    radial-gradient(circle closest-side, transparent 61%, #000b 62% 64%, transparent 65% 81%, #000a 82% 84%, transparent 85% 95%, #050506 96%),
+    repeating-conic-gradient(from 18deg, #080809 0deg, #202023 35deg, #09090b 75deg, #39393d 110deg, #171719 124deg, #070708 145deg, #080809 180deg);
+  box-shadow: inset 0 0 0 1px #050507, inset 0 0 0 2px #ffffff40, 3px 6px 9px #0005;
+}
+
+/* The sleeve artwork doubles as the paper label around the spindle hole. */
+.record-cover .record-disc img {
+  position: absolute;
+  inset: 34%;
+  width: 32%;
+  height: 32%;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  background: #ab4739;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px #0a0a0b;
+}
+
+.record-disc::after {
+  content: "";
+  position: absolute;
+  inset: 48%;
+  border-radius: 50%;
+  background: #09090c;
+  box-shadow: 0 0 0 1px #fffc;
+}
+
+.record-card {
+  z-index: 0;
+  transition: z-index 0s .5s;
+}
+
+.record-card[data-sleeve] {
+  z-index: 2;
+  transition-delay: 0s;
+}
+
+.record-card[data-sleeve] .record-sleeve > img {
+  box-shadow: 3px 10px 16px -5px #0008;
+}
+
+.record-card[data-sleeve] .record-disc {
+  display: block;
+  translate: 62%;
+}
+
+.record-card[data-sleeve="left"] .record-disc {
+  translate: -62%;
+}
+
+/* Keep spinning during retraction, then drop the animation when the disc is hidden. */
+@starting-style {
+  .record-card[data-sleeve] .record-disc { translate: 0%; }
+}
+
+.record-card[data-playing="true"] .record-cover:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .record-card[data-sleeve] .record-sleeve {
+    transform: var(--record-tilt, none);
+    transition-duration: 80ms;
+  }
+
+  .record-disc {
+    animation: record-spin 3s linear infinite;
+  }
+}
+
+@keyframes record-spin {
+  to { rotate: 1turn; }
+}
