@@ -214,4 +214,9 @@ function mountRecordFilter(grid: HTMLElement, stop: () => void, opts: AddEventLi
   clear.addEventListener("click", () => { input.value = ""; input.focus(); change() }, opts)
   input.value = new URLSearchParams(location.search).get("q") || ""
   if (input.value) filter(false)
+  const target = document.getElementById(location.hash.slice(1))
+  if (target && grid.contains(target) && !target.closest("[hidden]") &&
+      (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "navigate") {
+    requestAnimationFrame(() => target.scrollIntoView({ block: "center" }))
+  }
 }

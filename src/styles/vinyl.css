@@ -9,9 +9,9 @@ html:not(.has-previews) :is([data-preview-button], .record-tools, .collection-re
 .record-cover:target { outline: 3px double #583b99; outline-offset: 4px; }
 .record-card h2, .record-card p { word-break: keep-all; }
 .record-card .preview-status { font: 12px/1.4 Arial, sans-serif; overflow-wrap: anywhere; }
-.record-index { align-items: stretch; row-gap: 16px; }
+.record-index#records { align-items: stretch; row-gap: 16px; }
 .record-card:not([hidden]) { display: flex; flex-direction: column; align-items: center; }
-.record-card .record-cover { width: 100%; flex: none; }
+.record-card .record-cover { width: 100%; min-height: 0; flex: none; }
 .record-card p { margin-bottom: 8px; }
 .record-index .record-card .document-button { min-width: 62px; margin-top: auto; }
 .has-previews .preview-status { min-height: 2.8em; }

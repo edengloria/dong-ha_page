@@ -51,7 +51,9 @@ import { withBasePath } from '../../../lib/paths'
       if (current !== sequence) return
       const data = await Promise.all(results.results.slice(0, 30).map(result => result.data()))
       if (current !== sequence) return
-      status.textContent = `${results.results.length} ${t.results}${results.results.length > 30 ? ` · ${t.firstResults}` : ''}`
+      const total = results.results.length
+      const summary = language === 'ko' ? `검색 결과 ${total}개` : `${total} ${total === 1 ? 'result' : t.results}`
+      status.textContent = total > 30 ? `${summary} · ${t.firstResults}` : summary
       const rows = document.createDocumentFragment()
       const parser = new DOMParser()
       for (const result of data) {
