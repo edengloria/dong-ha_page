@@ -1,4 +1,13 @@
-html:not(.has-previews) :is([data-preview-button], .record-tools, .collection-return), .tap-hint { display: none; }
+/* Reserve the controls' space during module loading. Script-free pages keep plain links. */
+html:not(.has-previews) :is([data-preview-button], .record-tools, .collection-return) { visibility: hidden; }
+@media (scripting: none) {
+  html:not(.has-previews) :is([data-preview-button], .record-tools, .collection-return) { display: none; }
+}
+@media (scripting: enabled) {
+  html:not(.has-previews) .preview-help { display: inline; visibility: hidden; }
+  .preview-status { min-height: 2.8em; }
+}
+.tap-hint { display: none; }
 .record-tools { display: flex; gap: 8px; align-items: center; margin: 16px 0 10px; }
 .record-tools label { font-weight: bold; font-size: 15px; }
 .record-tools input { background: white; min-width: 0; width: 18rem; border: 2px inset #ddd; font: 16px Arial, sans-serif; padding: 6px 8px; }

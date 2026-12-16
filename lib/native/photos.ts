@@ -68,21 +68,43 @@ export function mountPhotos() {
       event.preventDefault()
       show(target[event.key as keyof typeof target])
     })
+    // Restore native panning once zoomed in.
+    const viewport = window.visualViewport
+    const updateZoom = () => frame.classList.toggle("is-zoomed", (viewport?.scale || 1) > 1)
+    viewport?.addEventListener("resize", updateZoom)
+    updateZoom()
     let start: Touch | undefined
-    frame.addEventListener("touchstart", event => {
+    let lastSwipe = -Infinity
+    viewer.addEventListener("touchstart", event => {
       start = event.touches.length === 1 ? event.touches[0] : undefined
     }, { passive: true })
-    frame.addEventListener("touchcancel", () => { start = undefined })
-    frame.addEventListener("touchend", event => {
+    viewer.addEventListener("touchcancel", () => { start = undefined })
+    viewer.addEventListener("touchend", event => {
       const first = start
       start = undefined
       if (!first || event.touches.length || (window.visualViewport?.scale || 1) > 1) return
       const last = event.changedTouches[0]
       const dx = last.clientX - first.clientX, dy = last.clientY - first.clientY
-      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1))
-    }, { passive: true })
+      // A browser can suppress the first click immediately after a swipe.
+      // Accept only a stationary tap released on the same button and cancel
+      // the synthetic click to avoid advancing twice.
+      if (first.target instanceof HTMLButtonElement) {
+        if (event.cancelable && event.timeStamp - lastSwipe < 400 && Math.hypot(dx, dy) < 10 &&
+            document.elementFromPoint(last.clientX, last.clientY) === first.target) {
+          event.preventDefault()
+          first.target.click()
+        }
+        return
+      }
+      if (!(first.target instanceof Node) || !frame.contains(first.target)) return
+      if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.5) return
+      lastSwipe = event.timeStamp
+      if (event.cancelable) event.preventDefault()
+      show(index + (dx < 0 ? 1 : -1))
+    })
     viewer.addEventListener("click", event => { if (event.target === viewer) viewer.close() })
     viewer.addEventListener("close", () => {
+      viewport?.removeEventListener("resize", updateZoom)
       viewer.remove()
       if (dialog === viewer) {
         dialog = undefined

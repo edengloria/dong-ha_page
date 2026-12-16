@@ -39,7 +39,6 @@ import { withBasePath } from '../../../lib/paths'
   }
   async function search() {
     const current = ++sequence, query = input.value.trim()
-    syncQuery(query)
     list.replaceChildren()
     if (!query) { status.textContent = t.searchPrompt; return }
     status.textContent = t.searching
@@ -72,9 +71,15 @@ import { withBasePath } from '../../../lib/paths'
     } catch { if (current === sequence) status.textContent = t.searchFailed }
   }
   input.value = new URLSearchParams(location.search).get('q') || ''
-  form.addEventListener('submit', event => { event.preventDefault(); clearTimeout(timer); void search() })
+  form.addEventListener('submit', event => {
+    event.preventDefault()
+    clearTimeout(timer)
+    syncQuery(input.value.trim())
+    void search()
+  })
   const schedule = () => {
     clearTimeout(timer)
+    syncQuery(input.value.trim())
     if (!input.value.trim()) void search()
     else timer = setTimeout(() => void search(), 200)
   }
@@ -84,7 +89,10 @@ import { withBasePath } from '../../../lib/paths'
     if (!(event instanceof InputEvent && event.isComposing)) schedule()
   })
   input.addEventListener('compositionend', schedule)
-  if (input.value) void search()
+  if (input.value) {
+    syncQuery(input.value.trim())
+    void search()
+  }
 </script>
 <style>
   .search-input-row { display: flex; gap: 8px; margin-block: 8px; }
