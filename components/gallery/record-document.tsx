@@ -3,7 +3,7 @@ import type { DiscogsRelease } from "@/lib/discogs"
 import { withBasePath } from "@/lib/paths"
 export function RecordDocument({ release }: { release: DiscogsRelease }) {
   return <article className="record-document">
-    <p><a href={withBasePath("/gallery/vinyl/")}>&lt; Back to the record collection</a></p>
+    <p><a data-collection-return href={withBasePath(`/gallery/vinyl/#record-${release.instance_id}`)}>&lt; Back to the record collection</a></p>
     <h2>{release.title}</h2>
     <p>{release.artist}{release.year ? ` · ${release.year}` : ""}</p>
     <Image src={release.cover_image || withBasePath("/placeholder.svg")} alt={`${release.title} cover`} width={400} height={400} className="record-document-cover" />

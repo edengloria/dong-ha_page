@@ -14,18 +14,17 @@ const endpoint = `${import.meta.env.PUBLIC_COMMENTS_ORIGIN || 'https://studio.dh
 ---
 <div class="site-viewport blog-world">
   <BlogBackdrop preview={preview} />
-  <a class="blog-skip" href="#main-content">Skip to content</a>
+  <a class="blog-skip" href="#main-content">{language === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}</a>
   <div class="site-wrap ocean-content blog-panels">
-    <table class="site-grid" role="presentation"><tbody><tr>
-      <td class="sidebar-cell"><aside class="desk-sidebar comment-sidebar" aria-label={thread === 'guestbook' ? t.guestbook : t.comments}><CommentForm thread={thread} endpoint={endpoint} disabled={preview} language={language} /></aside></td>
-      <td class="panel-gap" aria-hidden="true"></td>
-      <td class="main-cell"><div class="page-sheet"><div class="publishing-shell">
-        <header class="blog-masthead"><nav aria-label="Primary"><a href={href('/')}>{t.home}</a> / <a href={href(blogPath(language))}>{t.blog}</a></nav><nav class="blog-languages" aria-label="Language">{(['en', 'ko'] as const).map((code, index) => <>{index > 0 && ' / '}<a href={href(switchPaths[code] || blogPath(code))} lang={code} hreflang={code} aria-current={code === language ? 'page' : undefined} title={thread !== 'guestbook' && !switchPaths[code] ? (code === 'en' ? 'No English translation — browse English posts' : '한국어 번역 없음 — 한국어 글 목록') : undefined}>{code === 'en' ? 'EN' : 'KR'}</a></>)}</nav></header>
+    <div class="reading-grid">
+      <div class="page-sheet" id="blog-start"><div class="publishing-shell">
+        <header class="blog-masthead"><nav aria-label="Primary"><a href={href('/')}>{t.home}</a> / <a href={href(blogPath(language))}>{t.blog}</a>{switchPaths[language] !== searchPath(language) && <> / <a href={href(searchPath(language))}>{t.search}</a></>}</nav><nav class="blog-languages" aria-label="Language">{(['en', 'ko'] as const).map((code, index) => <>{index > 0 && ' / '}<a href={href(switchPaths[code] || blogPath(code))} lang={code} hreflang={code} aria-current={code === language ? 'page' : undefined} title={thread !== 'guestbook' && !switchPaths[code] ? (code === 'en' ? 'No English translation — browse English posts' : '한국어 번역 없음 — 한국어 글 목록') : undefined}>{code === 'en' ? 'EN' : 'KR'}</a></>)}</nav></header>
         {preview && <aside class="preview-banner" role="status">Private draft preview · This article has not been deployed.</aside>}
         <slot />
         {comments && <Comments thread={thread} endpoint={endpoint} preview={preview} language={language} />}
-        <footer class="blog-footer"><a href={href(searchPath(language))}>{t.search}</a><a href={href('/feed.xml')}>RSS</a></footer>
-      </div></div></td>
-    </tr></tbody></table>
+        <footer class="blog-footer"><a href="#blog-start">{language === 'ko' ? '↑ 맨 위로' : '↑ Back to top'}</a><a href={href('/feed.xml')}>RSS</a></footer>
+      </div></div>
+      <aside class="desk-sidebar comment-sidebar" aria-label={thread === 'guestbook' ? t.guestbook : t.comments}><CommentForm thread={thread} endpoint={endpoint} disabled={preview} language={language} /></aside>
+    </div>
   </div>
 </div>

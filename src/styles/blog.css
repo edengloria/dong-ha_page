@@ -3,7 +3,24 @@ body[data-reading-page] { margin: 0; color: var(--ink); word-break: keep-all; ov
 .blog-world { min-height: 100svh; }
 .blog-panels { position: relative; z-index: 10; }
 .blog-backdrop .sky-region { overflow: hidden; }
-.blog-panels .page-sheet { container-type: inline-size; }
+/* Read first on small screens. Keep the guestbook at the left on wide screens. */
+.reading-grid { display: grid; align-items: start; gap: var(--scene-panelGap, 24px); grid-template-columns: minmax(0, 1fr); }
+.blog-panels .page-sheet { container-type: inline-size; scroll-margin-top: 12px; }
+@media (min-width: 901px) {
+  @container (min-width: 701px) {
+    .reading-grid { grid-template-columns: min(45cqw, var(--scene-sidebarWidth, 210px)) minmax(0, 1fr); }
+    .reading-grid .comment-sidebar { grid-area: 1 / 1; }
+    .reading-grid .page-sheet { grid-area: 1 / 2; }
+  }
+}
+.blog-masthead a, .blog-footer a { display: inline-block; padding-block: 8px; }
+.blog-languages a { min-width: 30px; text-align: center; }
+.blog-skip:focus { z-index: 30; }
+@media (max-width: 900px) {
+  .blog-panels .comment-form input:not([type=hidden]), .blog-panels .comment-form textarea,
+  .blog-panels .comment-delete input { font-size: 16px; }
+  .blog-panels .comment-form button, .blog-panels .comments button { min-height: 44px; }
+}
 .publishing-shell { max-width: 720px; margin: 0 auto; width: 100%; font-size: 17px; line-height: 1.7; }
 .publishing-shell *, .publishing-shell *::before, .publishing-shell *::after { box-sizing: border-box; }
 .publishing-shell a { color: var(--link); text-underline-offset: .15em; }
@@ -112,7 +129,8 @@ body[data-reading-page] { margin: 0; color: var(--ink); word-break: keep-all; ov
   .figure-gallery, .figure-gallery.columns-3 { grid-template-columns: 1fr; }
 }
 @media print {
-  .blog-backdrop, .blog-panels .sidebar-cell, .blog-panels .panel-gap, .blog-masthead, .article-toc, .code-toolbar button, .blog-skip, .blog-footer, .comments { display: none; }
+  .blog-backdrop, .blog-panels .comment-sidebar, .blog-masthead, .article-toc, .code-toolbar button, .blog-skip, .blog-footer, .comments { display: none; }
+  .reading-grid { display: block; }
   .blog-panels { padding: 0 !important; max-width: none; }
   .blog-panels .page-sheet { border: 0; background: white; padding: 0; }
   .publishing-shell { width: auto; max-width: none; }

@@ -1,4 +1,5 @@
 import { createPreviewSearchPlan, type PreviewData } from "@/lib/music-preview"
+import { artistNames } from "@/lib/music-aliases"
 import { searchItunesPreview } from "@/lib/itunes-preview"
 
 // One owner for pending searches, playback and fades; leaving invalidates all three.
@@ -16,7 +17,7 @@ export function mountRecords() {
   const state = (card: HTMLElement, label: string, action = "Play preview") => {
     card.querySelector("[data-preview-status]")!.textContent = label
     const button = card.querySelector<HTMLButtonElement>("[data-preview-button]")!
-    button.textContent = action === "Stop preview" ? "Stop" : action === "Retry preview" ? "Retry" : "Play"
+    button.textContent = action === "Cancel preview" ? "Cancel" : action === "Stop preview" ? "Stop" : action === "Retry preview" ? "Retry" : "Play"
     button.setAttribute("aria-label", action)
     card.dataset.playing = String(action === "Stop preview")
   }
@@ -62,7 +63,7 @@ export function mountRecords() {
     activate(card)
     const id = ++request
     search?.abort(); releaseAudio()
-    state(card, "Searching…")
+    state(card, "Searching…", "Cancel preview")
     const key = card.dataset.record!
     let data = cache.get(key)
     if (!data) {
@@ -128,7 +129,6 @@ export function mountRecords() {
   }
   grid.addEventListener("pointerover", cue, opts)
   grid.addEventListener("pointerout", leave, opts)
-  grid.addEventListener("focusin", cue, opts)
   grid.addEventListener("focusout", leave, opts)
   grid.addEventListener("pointermove", ({ target, clientX, clientY }) => {
     if (!active || compact.matches || reducedMotion.matches || !(target instanceof Element)) return
@@ -148,18 +148,70 @@ export function mountRecords() {
     const card = cardOf(event.target)
     if (!card || !(event.target instanceof Element)) return
     if (!event.target.closest("[data-preview-button]")) {
-      if (!compact.matches || !event.target.closest(".record-cover") || event.button ||
+      if (!compact.matches || !event.detail || !event.target.closest(".record-cover") || event.button ||
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       event.preventDefault()
     }
     clearTimeout(timer)
-    if (active === card && audio && !audio.paused) stop()
+    const action = card.querySelector("[data-preview-button]")?.getAttribute("aria-label")
+    if (active === card && (action === "Cancel preview" || action === "Stop preview")) stop()
     else void play(card)
   }, opts)
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && active) stop()
+  }, opts)
+  mountRecordFilter(grid, stop, opts)
   window.addEventListener("resize", () => {
     if (active) positionDisc(active)
   }, { signal: lifetime.signal })
   window.addEventListener("pagehide", stop, { signal: lifetime.signal })
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop() }, { signal: lifetime.signal })
   return () => { stop(); lifetime.abort() }
+}
+
+// Keep text matching local. Only a preview action contacts a music service.
+function mountRecordFilter(grid: HTMLElement, stop: () => void, opts: AddEventListenerOptions) {
+  const input = document.querySelector<HTMLInputElement>("#record-search")!
+  const clear = document.querySelector<HTMLButtonElement>("[data-clear-filter]")!
+  const count = document.querySelector<HTMLElement>("[data-record-count]")!
+  const empty = document.querySelector<HTMLElement>("[data-no-records]")!
+  const normalize = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
+  const aliases = new Map(artistNames.flatMap(names => names.map(name => [normalize(name), names.join(" ")] as const)))
+  const cards = Array.from(grid.querySelectorAll<HTMLElement>("[data-record]"))
+  const terms = new Map<HTMLElement, string>()
+  const matches = (card: HTMLElement, query: string[]) => {
+    if (!query.length) return true
+    let text = terms.get(card)
+    if (!text) {
+      const { artist = "", album = "", year = "" } = card.dataset
+      const names = artist.split(",").map(name => aliases.get(normalize(name.replace(/\s*\(\d+\)\s*$/, ""))) || "")
+      text = [artist, ...names, album, year].map(normalize).join(" ")
+      terms.set(card, text)
+    }
+    return query.every(word => text.includes(word))
+  }
+  const filter = (updateUrl: boolean) => {
+    const value = input.value.trim()
+    const query = value.split(/\s+/).map(normalize).filter(Boolean)
+    let visible = 0
+    for (const card of cards) {
+      card.hidden = !matches(card, query)
+      if (!card.hidden) visible++
+    }
+    clear.disabled = !input.value
+    count.textContent = value ? `${visible} of ${cards.length} records` : `${cards.length} records`
+    empty.hidden = visible > 0
+    if (updateUrl) {
+      const url = new URL(location.href)
+      if (value) url.searchParams.set("q", value)
+      else url.searchParams.delete("q")
+      url.hash = ""
+      history.replaceState(history.state, "", url)
+    }
+  }
+  const change = () => { stop(); filter(true) }
+  input.addEventListener("input", change, opts)
+  clear.addEventListener("click", () => { input.value = ""; input.focus(); change() }, opts)
+  input.value = new URLSearchParams(location.search).get("q") || ""
+  if (input.value) filter(false)
 }

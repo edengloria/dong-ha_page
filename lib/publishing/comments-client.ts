@@ -7,6 +7,7 @@ if (section) {
   const list = section.querySelector<HTMLOListElement>('[data-comment-list]')!
   const status = section.querySelector<HTMLElement>('[data-comment-list-status]')!
   const more = section.querySelector<HTMLButtonElement>('[data-comment-more]')!
+  const retry = section.querySelector<HTMLButtonElement>('[data-comment-retry]')!
   let next: string | null = null, loading = false
   const text = (tag: string, value: string) => { const node = document.createElement(tag); node.textContent = value; return node }
   const hidden = (name: string, value: string) => { const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = value; return input }
@@ -35,7 +36,7 @@ if (section) {
   }
   async function load(append = false) {
     if (loading) return
-    loading = true; more.disabled = true
+    loading = true; more.disabled = true; retry.hidden = true
     status.textContent = t.loading
     try {
       const url = new URL(endpoint); url.searchParams.set('thread', thread); url.searchParams.set('language', language)
@@ -48,7 +49,10 @@ if (section) {
       else list.replaceChildren(...rows)
       next = result.next; more.hidden = !next
       status.textContent = list.children.length ? '' : t.emptyComments
-    } catch (error) { status.textContent = error instanceof Error ? error.message : t.loadFailed }
+    } catch {
+      status.textContent = t.loadFailed
+      retry.hidden = append
+    }
     finally { loading = false; more.disabled = false }
   }
   async function submit(form: HTMLFormElement, feedback: HTMLElement, success: () => Promise<void>) {
@@ -71,6 +75,7 @@ if (section) {
     event.preventDefault()
     void submit(form, form.querySelector<HTMLElement>('.comment-status')!, async () => { await load() })
   })
+  retry.addEventListener('click', () => { void load() })
   more.addEventListener('click', () => { void load(true) })
   void load()
 }

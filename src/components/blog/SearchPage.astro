@@ -9,7 +9,7 @@ import { withBasePath } from '../../../lib/paths'
 <BlogDocument title={t.search} description="Search research and engineering notes." path={searchPath(language)} language={language} noindex>
   <BlogShell language={language} switchPaths={{ en: searchPath('en'), ko: searchPath('ko') }}><main id="main-content"><h1>{t.search}</h1>
     <form id="blog-search" data-language={language} data-index={withBasePath('/pagefind/pagefind.js')} role="search">
-      <label for="search-query">{t.search}</label>
+      <label class="sr-only" for="search-query">{t.search}</label>
       <div class="search-input-row"><input id="search-query" name="q" type="search" autocomplete="off" placeholder={t.searchHint} /><button type="submit">{t.search}</button></div>
     </form>
     <p id="search-status" role="status" aria-live="polite">{t.searchPrompt}</p><ol id="search-results" class="search-results"></ol>
@@ -26,8 +26,20 @@ import { withBasePath } from '../../../lib/paths'
   const status = document.querySelector<HTMLElement>('#search-status')!
   const list = document.querySelector<HTMLOListElement>('#search-results')!
   let engine: Promise<SearchIndex> | undefined, sequence = 0, timer: ReturnType<typeof setTimeout>
+  function syncQuery(query: string) {
+    const update = (url: URL) => {
+      if (query) url.searchParams.set('q', query)
+      else url.searchParams.delete('q')
+      return url.href
+    }
+    history.replaceState(history.state, '', update(new URL(location.href)))
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.blog-languages a')) {
+      link.href = update(new URL(link.href))
+    }
+  }
   async function search() {
     const current = ++sequence, query = input.value.trim()
+    syncQuery(query)
     list.replaceChildren()
     if (!query) { status.textContent = t.searchPrompt; return }
     status.textContent = t.searching
@@ -52,17 +64,32 @@ import { withBasePath } from '../../../lib/paths'
         heading.append(link); li.append(heading, excerpt); rows.append(li)
       }
       list.append(rows)
-      history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(query)}`)
+      if (!list.childElementCount) {
+        status.textContent = language === 'ko' ? '검색 결과가 없습니다. 다른 단어로 검색해 보세요.' : 'No matches. Try another word.'
+      }
     } catch { if (current === sequence) status.textContent = t.searchFailed }
   }
   input.value = new URLSearchParams(location.search).get('q') || ''
   form.addEventListener('submit', event => { event.preventDefault(); clearTimeout(timer); void search() })
-  input.addEventListener('input', () => { ++sequence; clearTimeout(timer); timer = setTimeout(() => void search(), 200) })
+  const schedule = () => {
+    clearTimeout(timer)
+    if (!input.value.trim()) void search()
+    else timer = setTimeout(() => void search(), 200)
+  }
+  input.addEventListener('input', event => {
+    ++sequence
+    clearTimeout(timer)
+    if (!(event instanceof InputEvent && event.isComposing)) schedule()
+  })
+  input.addEventListener('compositionend', schedule)
   if (input.value) void search()
 </script>
 <style>
   .search-input-row { display: flex; gap: 8px; margin-block: 8px; }
   input { min-width: 0; flex: 1; }
   input, button { font: inherit; padding: 4px 8px; }
-  button { cursor: pointer; }
+  input { border: 2px inset #ddd; }
+  input::placeholder { color: #626272; }
+  button { cursor: pointer; border: 2px outset #eee; background: #c0c0c0; min-height: 44px; padding-inline: 14px; }
+  button:active { border-style: inset; }
 </style>

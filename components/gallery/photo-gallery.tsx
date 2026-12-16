@@ -3,7 +3,7 @@ import { photoWidths, printSet } from "@/lib/prints"
 import type { GalleryItem } from "@/lib/gallery"
 import { withBasePath } from "@/lib/paths"
 
-const pagePath = (page: number) => withBasePath(page === 1 ? "/gallery/photos/" : `/gallery/photos/page/${page}/`)
+const pagePath = (page: number) => withBasePath(page === 1 ? "/gallery/photos/#main-content" : `/gallery/photos/page/${page}/#main-content`)
 export function PhotoGallery({ galleryItems, page, pages, total }: {
   galleryItems: GalleryItem[]; page: number; pages: number; total: number
 }) {

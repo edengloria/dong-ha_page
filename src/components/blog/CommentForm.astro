@@ -18,7 +18,7 @@ const t = messages[language]
     <label for="comment-password">{t.password} <small>{t.passwordHint}</small></label>
     <input id="comment-password" name="password" type="password" required minlength="4" maxlength="128" autocomplete="new-password" />
     <label for="comment-message" class="sr-only">{thread === 'guestbook' ? t.guestbookMessage : t.commentMessage}</label>
-    <textarea id="comment-message" name="message" rows="10" required maxlength="4000"></textarea>
+    <textarea id="comment-message" name="message" placeholder={thread === 'guestbook' ? t.guestbookMessage : t.commentMessage} rows="10" required maxlength="4000"></textarea>
     <label class="comment-trap" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
     <button type="submit">{t.write}</button>
   </fieldset>

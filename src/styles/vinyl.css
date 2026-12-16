@@ -1,4 +1,33 @@
-:root:not(.has-previews) [data-preview-button] { display: none; }
+html:not(.has-previews) :is([data-preview-button], .record-tools, .collection-return), .tap-hint { display: none; }
+.record-tools { display: flex; gap: 8px; align-items: center; margin: 16px 0 10px; }
+.record-tools label { font-weight: bold; font-size: 15px; }
+.record-tools input { background: white; min-width: 0; width: 18rem; border: 2px inset #ddd; font: 16px Arial, sans-serif; padding: 6px 8px; }
+.record-tools input::placeholder { color: #626272; }
+.record-tools :disabled { color: #555; cursor: default; }
+.record-tools button:not(:disabled):active, .record-card button:active { border-style: inset; }
+.record-index .record-cover { scroll-margin-top: 80px; }
+.record-cover:target { outline: 3px double #583b99; outline-offset: 4px; }
+.record-card h2, .record-card p { word-break: keep-all; }
+.record-card .preview-status { font: 12px/1.4 Arial, sans-serif; overflow-wrap: anywhere; }
+.record-index { align-items: stretch; row-gap: 16px; }
+.record-card:not([hidden]) { display: flex; flex-direction: column; align-items: center; }
+.record-card .record-cover { width: 100%; flex: none; }
+.record-card p { margin-bottom: 8px; }
+.record-index .record-card .document-button { min-width: 62px; margin-top: auto; }
+.has-previews .preview-status { min-height: 2.8em; }
+.record-tools + .document-count { font-size: 14px; }
+.collection-return { margin-top: 24px; text-align: center; }
+#record-search { scroll-margin-top: 24px; }
+@media (max-width: 767px), (hover: none) {
+  .mouse-hint { display: none; }
+  .tap-hint { display: inline; }
+  .record-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .record-tools label { grid-column: 1 / -1; }
+  .record-tools input { width: 100%; }
+  .record-tools input, .record-tools button, .record-card .document-button { min-height: 44px; }
+  .record-index .record-card .document-button { min-width: 72px; font-size: 14px; }
+  .record-card p { font-size: 13px; }
+}
 
 /* Only the artwork moves. The link and neighboring cards keep their hit areas. */
 .record-sleeve {

@@ -7,6 +7,7 @@ const t = messages[language]
 {!preview && <section id="comments" class="comments" data-comments data-thread={thread} data-endpoint={endpoint} data-language={language} data-pagefind-ignore aria-labelledby="comments-title">
   <h2 id="comments-title">{thread === 'guestbook' ? t.guestbook : t.comments}</h2>
   <p data-comment-list-status role="status" aria-live="polite"></p>
+  <button type="button" data-comment-retry hidden>{language === 'ko' ? '다시 시도' : 'Try again'}</button>
   <ol class="comment-list" data-comment-list></ol>
   <button type="button" data-comment-more hidden>{t.more}</button>
   <noscript><a href={`${endpoint.replace('/api/comments/', '/comments/')}?thread=${encodeURIComponent(thread)}&language=${language}`}>{t.readComments}</a></noscript>

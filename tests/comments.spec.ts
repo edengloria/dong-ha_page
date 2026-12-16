@@ -57,5 +57,8 @@ for (const width of [390, 768, 1440]) test(`blog panels fit ${width}px and only 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   const form = await page.locator('.comment-sidebar').boundingBox(), main = await page.locator('.page-sheet').boundingBox()
   if (width > 900) expect(form!.x + form!.width).toBeLessThan(main!.x)
-  else expect(form!.y + form!.height).toBeLessThan(main!.y)
+  else {
+    expect(main!.y + main!.height).toBeLessThan(form!.y)
+    await expect(page.locator('.post-list')).toBeInViewport()
+  }
 })
