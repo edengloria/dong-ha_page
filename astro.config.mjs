@@ -19,7 +19,7 @@ export default defineConfig({
   integrations: [react(), documentAudit(fixture), publishingOutput()],
   vite: {
     define: { __VISUAL_FIXTURE__: JSON.stringify(fixture) },
-    // Weekly Discogs updates must not change screenshot content or preview mocks.
+    // Scheduled Discogs updates must not change screenshot content or preview mocks.
     resolve: { alias: fixture ? {
       "@/data/discogs-collection.json": fileURLToPath(new URL("./tests/fixtures/discogs-collection.json", import.meta.url)),
     } : {} },

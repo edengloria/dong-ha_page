@@ -22,6 +22,9 @@ export function documentAudit(visualFixture) {
       },
       "astro:build:done": async ({ dir }) => {
         const out = fileURLToPath(dir), pages = [], roots = new Set(), sceneRoots = new Set()
+        const dataDir = visualFixture ? "tests/fixtures" : "data"
+        const { releases } = JSON.parse(await readFile(`${dataDir}/discogs-collection.json`, "utf8"))
+        const records = releases.map(r => `/gallery/vinyl/${r.instance_id}/`)
         async function walk(folder) {
           for (const file of await readdir(folder, { withFileTypes: true })) {
             if (["asset", "vendor", "scripts", "scene-editor"].includes(file.name)) continue
@@ -32,6 +35,13 @@ export function documentAudit(visualFixture) {
             const html = await readFile(path, "utf8"), doc = parse(html)
             if (!doc.querySelector("#main-content") || !doc.querySelector("body")?.hasAttribute("data-document-page")) throw new Error(`Incomplete public document: ${name}`)
             if (doc.querySelector("astro-island, .scene-toolbar") || /__next_f|\/_next\//.test(html)) throw new Error(`Framework or editor leaked into ${name}`)
+            if (name === "gallery/vinyl/index.html") {
+              const links = doc.querySelectorAll("[data-record] .record-cover").map(a => a.getAttribute("href"))
+              const expected = new Set(records.map(route => base + route))
+              if (links.length !== records.length || !links.every(link => expected.delete(link)) || expected.size) {
+                throw new Error("Vinyl links do not match the Discogs collection")
+              }
+            }
             for (const script of doc.querySelectorAll('script[src]')) {
               const src = script.getAttribute("src")
               if (src.startsWith("https://www.googletagmanager.com/")) continue
@@ -44,7 +54,7 @@ export function documentAudit(visualFixture) {
           }
         }
         await walk(out)
-        for (const route of ["/", "/publications/", "/gallery/", "/gallery/photos/", "/gallery/vinyl/"]) {
+        for (const route of ["/", "/publications/", "/gallery/", "/gallery/photos/", "/gallery/vinyl/", ...records]) {
           if (!pages.includes(route)) throw new Error(`Missing public document: ${route}`)
         }
         const scripts = {}, visited = new Set()

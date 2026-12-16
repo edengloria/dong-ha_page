@@ -1,3 +1,5 @@
+:root:not(.has-previews) [data-preview-button] { display: none; }
+
 /* Only the artwork moves. The link and neighboring cards keep their hit areas. */
 .record-sleeve {
   display: block;

@@ -105,6 +105,10 @@ test("photo links support normal clicks, new tabs, and no-JavaScript browsing", 
 })
 
 test("initial reduced motion skips WASM and texture loading, then can enable animation", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 })
+    Object.defineProperty(navigator, "deviceMemory", { value: 8 })
+  })
   await page.emulateMedia({ reducedMotion: "reduce" })
   const requests: string[] = []
   page.on("request", (request) => { if (/thorvg\.wasm|\/asset\/beams\//.test(request.url())) requests.push(request.url()) })

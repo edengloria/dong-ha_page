@@ -67,13 +67,14 @@ writes use a local Vite middleware during `npm run dev` only. It validates
 same-origin requests and serializes file writes to `data/track-preferences.json`.
 Static production has no write endpoint. Commit local changes to publish them.
 
-The weekly Discogs workflow runs on main. Set the private `DISCOGS_TOKEN`
+The Discogs workflow checks main every three hours at 17 minutes past the hour. Set the private `DISCOGS_TOKEN`
 secret at repository level or in the `github-pages` environment. The workflow
 also accepts the existing environment secret `NEXT_PUBLIC_DISCOGS_TOKEN`,
 mapping it only to the fetch step as `DISCOGS_TOKEN`. For local sync, set
 `DISCOGS_TOKEN` and run `npm run fetch-discogs`. Unchanged copies keep the
 published order and timestamp. Only a data change triggers color sorting,
-a commit and a Pages build. Run `npm run test:discogs` to check the comparison.
+a commit and a Pages build. The build generates cached 192px and 352px WebP
+covers for the grid. Detail pages retain the original image. Run `npm run test:discogs` to check the comparison.
 `npm run sort-by-color` and `npm run optimize-images -- --replace` remain available.
 
 The primary navigation is defined in `content/site.ts`. The old `/gallery/`

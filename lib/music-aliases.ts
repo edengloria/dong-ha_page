@@ -1,5 +1,10 @@
 // Discogs credits and iTunes storefront labels. The first name is the local search term.
 export const artistNames = [
+  ["검정치마", "The Black Skirts"],
+  ["조덕배", "Jo Duck Bai"],
+  ["김완선", "Kim Wan Sun"],
+  ["임현정", "Lim Hyunjung", "Lim Hyun Jung"],
+  ["백현진", "Hyunjhin Baik", "Bek Hyunjin"],
   ["조용필", "Cho Yong-pil", "Jo Yong Pil"],
   ["정태춘", "Cheong Tae Choon", "Chung Tae Chun", "Jung Tae Choon", "Joung Tae Choon"],
   ["김광석", "Kim Kwang Seok", "Kim Kwang Suk", "Kim Gwang Seok"],
@@ -52,7 +57,12 @@ export const artistNames = [
 // Some stores return only a translated title even for a Korean search.
 // Keep translations scoped to the artist, especially short titles such as 꿈.
 export const trackNames: Record<string, string[][]> = {
+  검정치마: [["좋아해줘", "Want Your Love"], ["난 아니에요", "That's Not Me"], ["이별노래", "Goodbye"]],
+  김완선: [["가장무도회", "Masquerade"]],
+  백현진: [["빛23", "Light23"], ["모과", "Mogwa"]],
+  Ex: [["봉쥬르 쥬템므", "Bonjour Je t'aime"]],
   조용필: [
+    ["미워 미워 미워", "Hateful"],
     ["킬리만자로의 표범", "Leopard of Mt.Kilimanjaro", "Leopard of Killimandjaro"],
     ["꿈", "The Dreams", "Dream"],
     ["이젠 그랬으면 좋겠네", "Let It Be"],
@@ -77,6 +87,11 @@ export const trackNames: Record<string, string[][]> = {
   "이치현과 벗님들": [["집시여인", "짚시여인", "Gypsy Woman"]],
   정태춘: [["시인의 마을", "詩人의 마을", "Poet's the Village"]],
 }
+
+// Discogs collection entries only include the compilation credit.
+export const compilationArtists = new Map([
+  ["25 Jaar Popmuziek - 1983", new Map([["Beat It", "Michael Jackson"]])],
+])
 
 // These saved searches target a different song from the selected LP track.
 // Verify the recording even when the storefront returns a translation or an instrumental first.

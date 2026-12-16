@@ -38,6 +38,12 @@ jobs:
         run: node scripts/report-deployment.mjs building
       - name: Install dependencies
         run: npm ci
+      - name: Cache resized Discogs artwork
+        uses: actions/cache@v4
+        with:
+          path: public/asset/record-covers
+          key: record-covers-${{ hashFiles('scripts/prepare-record-covers.ts', 'lib/record-covers.ts') }}-${{ hashFiles('data/discogs-collection.json') }}
+          restore-keys: record-covers-${{ hashFiles('scripts/prepare-record-covers.ts', 'lib/record-covers.ts') }}-
       - name: Optimize images
         run: npm run optimize-images -- --replace
       - name: Build

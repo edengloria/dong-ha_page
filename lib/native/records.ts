@@ -2,16 +2,17 @@ import { createPreviewSearchPlan, type PreviewData } from "@/lib/music-preview"
 import { searchItunesPreview } from "@/lib/itunes-preview"
 
 // One owner for pending searches, playback and fades; leaving invalidates all three.
-export function mountRecords(root: ParentNode = document) {
+export function mountRecords() {
+  const grid = document.querySelector<HTMLElement>(".record-index")
+  if (!grid) return
   const lifetime = new AbortController()
-  const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-record]"))
+  const compact = matchMedia("(max-width: 767px), (hover: none)")
   const cache = new Map<string, PreviewData>()
   let active: HTMLElement | undefined, audio: HTMLAudioElement | undefined
   let search: AbortController | undefined, timer: ReturnType<typeof setTimeout> | undefined
   let request = 0, fade = 0
   let tiltFrame = 0
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
-  const mobile = () => matchMedia("(max-width: 767px), (hover: none)").matches
   const state = (card: HTMLElement, label: string, action = "Play preview") => {
     card.querySelector("[data-preview-status]")!.textContent = label
     const button = card.querySelector<HTMLButtonElement>("[data-preview-button]")!
@@ -45,8 +46,17 @@ export function mountRecords(root: ParentNode = document) {
     if (active === card) return
     stop()
     active = card
-    card.dataset.sleeve = "right"
     positionDisc(card)
+    const disc = card.querySelector<HTMLElement>(".record-disc")!
+    if (!disc.firstChild) {
+      // Reuse the browser's selected cover size only when the record is first opened.
+      const art = card.querySelector<HTMLImageElement>(".record-sleeve > img")!
+      const label = new Image(64, 64)
+      label.alt = ""
+      label.src = art.currentSrc || art.src
+      disc.append(label)
+    }
+    card.dataset.sleeve = "right"
   }
   const play = async (card: HTMLElement) => {
     activate(card)
@@ -97,46 +107,55 @@ export function mountRecords(root: ParentNode = document) {
       fade = requestAnimationFrame(step)
     }).catch(failed)
   }
-  cards.forEach((card) => {
-    const opts = { signal: lifetime.signal }
-    const button = card.querySelector<HTMLButtonElement>("[data-preview-button]")!
-    button.hidden = false
-    const cover = card.querySelector<HTMLAnchorElement>(".record-cover")!
-    const cue = () => {
-      if (mobile() || active === card) return
-      activate(card)
-      timer = setTimeout(() => { if (active === card) void play(card) }, 300)
-    }
-    const tilt = ({ clientX, clientY }: PointerEvent) => {
-      if (active !== card || mobile() || reducedMotion.matches) return
+  // Delegate interactions to the grid so the number of listeners stays constant.
+  const opts = { signal: lifetime.signal }
+  const cardOf = (target: EventTarget | null) => target instanceof Element
+    ? target.closest<HTMLElement>("[data-record]") : null
+  const cue = (event: PointerEvent | FocusEvent) => {
+    const card = cardOf(event.target)
+    if (compact.matches || !card || active === card || cardOf(event.relatedTarget) === card) return
+    activate(card)
+    timer = setTimeout(() => { if (active === card) void play(card) }, 300)
+  }
+  const leave = (event: PointerEvent | FocusEvent) => {
+    if (compact.matches || !active || cardOf(event.target) !== active) return
+    if (cardOf(event.relatedTarget) !== active) {
+      stop()
+    } else if (event.target instanceof Element && event.target.closest(".record-cover")) {
       cancelAnimationFrame(tiltFrame)
-      tiltFrame = requestAnimationFrame(() => {
-        // Measure the stationary link, keeping its hit area independent of the rotating artwork.
-        const rect = cover.getBoundingClientRect()
-        const angle = (ratio: number) => Math.max(-15, Math.min(15, (ratio - .5) * 30)).toFixed(1)
-        const y = angle((clientX - rect.left) / rect.width)
-        const x = angle(1 - (clientY - rect.top) / rect.height)
-        card.style.setProperty("--record-tilt", `perspective(800px) rotateY(${y}deg) rotateX(${x}deg)`)
-      })
+      active.style.removeProperty("--record-tilt")
     }
-    card.addEventListener("pointerenter", cue, opts)
-    cover.addEventListener("pointerenter", tilt, opts)
-    cover.addEventListener("pointermove", tilt, opts)
-    cover.addEventListener("pointerleave", () => {
-      if (active !== card) return
-      cancelAnimationFrame(tiltFrame)
-      card.style.removeProperty("--record-tilt")
-    }, opts)
-    card.addEventListener("pointerleave", () => { if (!mobile() && active === card) stop() }, opts)
-    card.addEventListener("focusin", cue, opts)
-    card.addEventListener("focusout", (event) => { if (!mobile() && !card.contains(event.relatedTarget as Node) && active === card) stop() }, opts)
-    button.addEventListener("click", () => { clearTimeout(timer); if (active === card && audio && !audio.paused) stop(); else void play(card) }, opts)
-    cover.addEventListener("click", (event) => {
-      if (!mobile() || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      event.preventDefault(); clearTimeout(timer)
-      if (active === card && audio && !audio.paused) stop(); else void play(card)
-    }, opts)
-  })
+  }
+  grid.addEventListener("pointerover", cue, opts)
+  grid.addEventListener("pointerout", leave, opts)
+  grid.addEventListener("focusin", cue, opts)
+  grid.addEventListener("focusout", leave, opts)
+  grid.addEventListener("pointermove", ({ target, clientX, clientY }) => {
+    if (!active || compact.matches || reducedMotion.matches || !(target instanceof Element)) return
+    const cover = target.closest<HTMLElement>(".record-cover")
+    if (!cover) return
+    const card = active
+    cancelAnimationFrame(tiltFrame)
+    tiltFrame = requestAnimationFrame(() => {
+      const rect = cover.getBoundingClientRect()
+      const angle = (ratio: number) => Math.max(-15, Math.min(15, (ratio - .5) * 30)).toFixed(1)
+      const y = angle((clientX - rect.left) / rect.width)
+      const x = angle(1 - (clientY - rect.top) / rect.height)
+      card.style.setProperty("--record-tilt", `perspective(800px) rotateY(${y}deg) rotateX(${x}deg)`)
+    })
+  }, opts)
+  grid.addEventListener("click", event => {
+    const card = cardOf(event.target)
+    if (!card || !(event.target instanceof Element)) return
+    if (!event.target.closest("[data-preview-button]")) {
+      if (!compact.matches || !event.target.closest(".record-cover") || event.button ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+    }
+    clearTimeout(timer)
+    if (active === card && audio && !audio.paused) stop()
+    else void play(card)
+  }, opts)
   window.addEventListener("resize", () => {
     if (active) positionDisc(active)
   }, { signal: lifetime.signal })

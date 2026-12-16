@@ -1,6 +1,6 @@
 import fs from "node:fs/promises"
 import path from "node:path"
-import { collectionChanged, validateCollection } from "./discogs-sync"
+import { collectionChanged, readCollectionPages } from "./discogs-sync.ts"
 import type { DiscogsCollection as OutputData } from "../lib/discogs"
 
 type DiscogsCollectionItem = {
@@ -46,7 +46,6 @@ function sleep(ms: number) {
 }
 
 const OUT_PATH = path.join(process.cwd(), "data", "discogs-collection.json")
-const MAX_RELEASES = Number(process.env.DISCOGS_MAX_RELEASES || "0") // 0 = no limit
 
 async function discogsFetchJson<T>(url: string, retries = 3): Promise<T> {
   for (let attempt = 0; attempt < retries; attempt++) {
@@ -80,31 +79,14 @@ async function discogsFetchJson<T>(url: string, retries = 3): Promise<T> {
   throw new Error(`Discogs request failed after ${retries} retries (rate limited)`)
 }
 
-async function fetchAllCollectionItems(): Promise<DiscogsCollectionItem[]> {
-  const items: DiscogsCollectionItem[] = []
-
-  let page = 1
-  let pages = 1
-  let expectedCount = 0
-
-  while (page <= pages) {
+async function fetchAllCollectionItems() {
+  return readCollectionPages(async page => {
+    if (page > 1) await sleep(500)
     const url = `https://api.discogs.com/users/${encodeURIComponent(
       DISCOGS_USERNAME
     )}/collection/folders/0/releases?per_page=100&sort=added&sort_order=desc&page=${page}`
-
-    const data = await discogsFetchJson<DiscogsCollectionResponse>(url)
-    if (data.pagination.page !== page) throw new Error("Unexpected Discogs page")
-    if (page === 1) expectedCount = data.pagination.items
-    pages = data.pagination.pages
-    items.push(...data.releases)
-
-    page += 1
-    // small pause between paginated requests
-    if (page <= pages) await sleep(500)
-  }
-
-  validateCollection(items, expectedCount)
-  return items
+    return discogsFetchJson<DiscogsCollectionResponse>(url)
+  })
 }
 
 async function fetchReleaseTracks(releaseId: number): Promise<OutputData["releases"][number]["tracks"]> {
@@ -139,11 +121,7 @@ async function main() {
   }
 
   console.log(`[fetch-discogs] Fetching collection for user: ${DISCOGS_USERNAME}`)
-  let collectionItems = await fetchAllCollectionItems()
-  if (MAX_RELEASES > 0) {
-    collectionItems = collectionItems.slice(0, MAX_RELEASES)
-    console.log(`[fetch-discogs] Limiting to first ${MAX_RELEASES} releases (DISCOGS_MAX_RELEASES).`)
-  }
+  const collectionItems = await fetchAllCollectionItems()
   console.log(`[fetch-discogs] Collection items: ${collectionItems.length}`)
 
   const existing = await readExistingOutput()

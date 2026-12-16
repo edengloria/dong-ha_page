@@ -30,6 +30,22 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+test("small devices skip the GPU runtime and create only the active LP label", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { value: 2 }))
+  const requests: string[] = []
+  page.on("request", request => requests.push(request.url()))
+  await page.route("https://itunes.apple.com/search?*", route => route.fulfill({ json: { results } }))
+  await page.goto("/gallery/vinyl/")
+  await expect(page.locator(".beam-stage")).toHaveAttribute("data-renderer", "static")
+  await expect(page.locator(".record-disc img")).toHaveCount(0)
+  const card = page.locator("[data-record]").first()
+  await card.locator(".record-cover").hover()
+  await expect(card).toHaveAttribute("data-sleeve", "right")
+  await expect(page.locator(".record-disc img")).toHaveCount(1)
+  await expect(page.locator(".beam-stage canvas")).toHaveCount(0)
+  expect(requests.filter(url => /[.]wasm|webcanvas/i.test(url))).toEqual([])
+})
+
 test("empty US search falls back and blocked hover has a working play button", async ({ page }) => {
   // Browser/media-engagement policy varies across runners. Deny until a click;
   // the explicit retry and subsequent hover use real WAV playback.

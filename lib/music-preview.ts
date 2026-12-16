@@ -1,4 +1,4 @@
-import { artistNames, classicalWorks, customRecordings, trackNames } from "@/lib/music-aliases"
+import { artistNames, classicalWorks, compilationArtists, customRecordings, trackNames } from "@/lib/music-aliases"
 
 export interface ITunesResult {
   previewUrl?: string
@@ -74,6 +74,13 @@ export function createPreviewSearchPlan({ artist, album, selectedTitle, tracks =
   if (override) {
     artist = override.artist
     selectedTitle = override.title
+  } else if (/^various( artists)?$/i.test(artist) && !customQuery?.trim()) {
+    const title = selectedTitle || tracks[0]
+    const performer = compilationArtists.get(album)?.get(title)
+    if (performer) {
+      artist = performer
+      selectedTitle = title
+    }
   }
   const artists = credits(artist)
   const groups = artists.map(name => namesByKey.get(key(name)) ?? [name])
@@ -129,7 +136,7 @@ function artistMatches(artist: string, plan: PreviewSearchPlan) {
 }
 
 const live = /\blive\b|라이브|실황/i
-const alternateVersion = /\b(?:karaoke|tribute|instrumental|remix|cover version|music box|originally performed by)\b|노래방|반주곡|カラオケ/i
+const alternateVersion = /\b(?:karaoke|tribute|instrumental|remix|cover version|music box|originally performed by)\b|노래방|경음악|반주곡|カラオケ/i
 
 function scoreResult(result: ITunesResult, plan: PreviewSearchPlan) {
   const { trackName, artistName, collectionName = "", previewUrl } = result

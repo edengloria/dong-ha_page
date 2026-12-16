@@ -1,6 +1,14 @@
 import sharp from "sharp"
 import { test, expect } from "./fixtures"
 
+// Exercise the full renderer even on small CI runners.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 })
+    Object.defineProperty(navigator, "deviceMemory", { value: 8 })
+  })
+})
+
 for (const backend of ["wg", "gl"]) {
   test(`${backend}: renders light and keeps animating through scrolling and resize`, async ({ page }) => {
     if (backend === "gl") await page.addInitScript(() => Object.defineProperty(navigator, "gpu", { value: undefined }))

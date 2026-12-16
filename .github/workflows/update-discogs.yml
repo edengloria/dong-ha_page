@@ -2,8 +2,8 @@ name: Update Discogs Collection
 
 on:
   schedule:
-    # 매주 월요일 오전 9시 (UTC 0시)에 실행
-    - cron: '0 0 * * 1'
+    # Check every three hours, away from the start-of-hour queue.
+    - cron: '17 */3 * * *'
   workflow_dispatch: # 수동 실행도 가능하도록
 
 permissions:
@@ -31,14 +31,11 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Install dependencies
-        run: npm ci
-
       - name: Fetch latest Discogs collection
         env:
           DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN || secrets.NEXT_PUBLIC_DISCOGS_TOKEN }}
           DISCOGS_USERNAME: edengloria
-        run: npm run fetch-discogs
+        run: node scripts/fetch-discogs.ts
 
       - name: Check for changes
         id: check_changes
@@ -50,6 +47,10 @@ jobs:
             echo "changed=true" >> $GITHUB_OUTPUT
             echo "Changes detected in collection"
           fi
+
+      - name: Install sorting dependencies only for a changed collection
+        if: steps.check_changes.outputs.changed == 'true'
+        run: npm ci --workspaces=false --no-audit --no-fund
 
       - name: Sort by color gradient
         if: steps.check_changes.outputs.changed == 'true'

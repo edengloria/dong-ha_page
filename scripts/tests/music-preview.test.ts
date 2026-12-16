@@ -25,6 +25,9 @@ test("saved tracks need both an artist and title, including for custom searches"
 
 test("normalize duplicate credits, Discogs numbers, localized names and bilingual titles", () => {
   for (const [artist, selectedTitle, storeArtist, storeTitle] of [
+    ["Hyunjhin Baik", "빛23", "Bek Hyunjin", "Light23"],
+    ["검정치마", "좋아해줘", "The Black Skirts", "Want Your Love"],
+    ["김완선", "가장무도회", "Kim Wan Sun", "Masquerade"],
     ["임지훈 (2)", "1. 사랑의 썰물", "Im Ji Hun", "사랑의 썰물"],
     ["이선희, 이선희", "아름다운 강산", "Lee Sun Hee", "아름다운강산 (2012 Remastered)"],
     ["LEENALCHI, LEENALCHI", "범 내려온다 = Tiger Is Coming", "LEENALCHI", "Tiger Is Coming"],
@@ -37,6 +40,15 @@ test("normalize duplicate credits, Discogs numbers, localized names and bilingua
     assert.equal(findBestPreviewMatch([song(artist, "To You", "Greatest Hits"), hit], plan)?.url, hit.previewUrl)
     assert.doesNotMatch(plan.searchStrategies[0], /, |\(2\)|1\. /)
   }
+})
+
+test("compilation credits apply only to the referenced track", () => {
+  const input = { artist: "Various", album: "25 Jaar Popmuziek - 1983", tracks: ["Beat It", "99 Luftballons"] }
+  const original = song("Michael Jackson", "Beat It", "Thriller")
+  const plan = createPreviewSearchPlan(input)
+  assert.equal(findBestPreviewMatch([song("Other", "Beat It"), original], plan)?.url, original.previewUrl)
+  const another = createPreviewSearchPlan({ ...input, selectedTitle: "99 Luftballons" })
+  assert.equal(findBestPreviewMatch([original], another), null)
 })
 
 test("prefer the requested live record, and reject covers and other numbers", () => {
