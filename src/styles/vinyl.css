@@ -4,7 +4,8 @@
   position: relative;
   height: 100%;
   pointer-events: none;
-  transition: transform .5s ease-out;
+  translate: var(--sleeve-offset, none);
+  transition: transform .5s ease-out, translate .5s ease-out;
 }
 
 .record-sleeve > img {
@@ -67,10 +68,6 @@
   translate: 62%;
 }
 
-.record-card[data-sleeve="left"] .record-disc {
-  translate: -62%;
-}
-
 /* Keep spinning during retraction, then drop the animation when the disc is hidden. */
 @starting-style {
   .record-card[data-sleeve] .record-disc { translate: 0%; }
@@ -83,7 +80,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .record-card[data-sleeve] .record-sleeve {
     transform: var(--record-tilt, none);
-    transition-duration: 80ms;
+    transition-duration: 80ms, .5s;
   }
 
   .record-disc {

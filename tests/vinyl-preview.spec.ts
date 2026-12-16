@@ -168,7 +168,21 @@ test("hover slides the record out, spins it in place and tilts the sleeve with t
   await expect(card).toHaveAttribute("data-playing", "false")
 })
 
-test("the last column opens inward and reduced motion keeps the record still", async ({ page }) => {
+test("the rightmost desktop cover also slides its disc to the right", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await page.route("https://itunes.apple.com/search?*", route => route.fulfill({ json: { results } }))
+  await page.goto("/gallery/vinyl/")
+  const card = page.locator(".record-card").nth(4)
+  await card.locator(".record-cover").hover()
+  await expect(card.locator(".record-disc")).toHaveCSS("translate", "62%")
+  const label = (await card.locator(".record-disc img").boundingBox())!
+  const sleeve = (await card.locator(".record-sleeve").boundingBox())!
+  expect(label.x + label.width / 2).toBeGreaterThan(sleeve.x + sleeve.width)
+  expect(label.x + label.width / 2 + sleeve.width * .45).toBeLessThanOrEqual(1024)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test("the last column opens right and reduced motion keeps the record still", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.route("https://itunes.apple.com/search?*", route => route.fulfill({ json: { results } }))
@@ -176,7 +190,11 @@ test("the last column opens inward and reduced motion keeps the record still", a
   const card = page.locator(".record-card").nth(1)
   await card.locator(".record-cover").click()
   const disc = card.locator(".record-disc")
-  await expect(disc).toHaveCSS("translate", "-62%")
+  await expect(disc).toHaveCSS("translate", "62%")
+  const vinyl = (await disc.boundingBox())!
+  const sleeve = (await card.locator(".record-sleeve").boundingBox())!
+  expect(vinyl.x + vinyl.width).toBeGreaterThan(sleeve.x + sleeve.width)
+  expect(vinyl.x + vinyl.width).toBeLessThanOrEqual(390)
   await expect(disc).toHaveCSS("animation-name", "none")
   await expect(card.locator(".record-sleeve")).toHaveCSS("transform", "none")
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

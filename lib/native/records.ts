@@ -29,19 +29,23 @@ export function mountRecords(root: ParentNode = document) {
     if (active) {
       state(active, "")
       delete active.dataset.sleeve
+      active.style.removeProperty("--sleeve-offset")
       active.style.removeProperty("--record-tilt")
     }
     active = undefined
   }
   const positionDisc = (card: HTMLElement) => {
     const rect = card.getBoundingClientRect()
-    const grid = card.parentElement!.getBoundingClientRect()
-    card.dataset.sleeve = grid.right - rect.right < rect.width * .6 ? "left" : "right"
+    // Make room for the exposed half of the LP and its tilt without moving the hit area.
+    const room = document.documentElement.clientWidth - rect.right
+    const offset = Math.min(0, room - rect.width * .56 - 6)
+    card.style.setProperty("--sleeve-offset", `${offset}px`)
   }
   const activate = (card: HTMLElement) => {
     if (active === card) return
     stop()
     active = card
+    card.dataset.sleeve = "right"
     positionDisc(card)
   }
   const play = async (card: HTMLElement) => {
