@@ -1,10 +1,8 @@
-export function mountPhotos() {
-  const root = document.querySelector<HTMLElement>("[data-photo-index]")
-  if (!root) return
+export function createPhotoViewer(root: HTMLElement) {
   const photos = Array.from(root.querySelectorAll<HTMLAnchorElement>("a.photo-print"))
-  const abort = new AbortController()
   let dialog: HTMLDialogElement | undefined
-  const open = (index: number, opener: HTMLElement) => {
+  return (opener: HTMLAnchorElement) => {
+    let index = photos.indexOf(opener)
     dialog?.close()
     const viewer = document.createElement("dialog")
     dialog = viewer
@@ -115,13 +113,4 @@ export function mountPhotos() {
     document.body.append(viewer)
     viewer.showModal()
   }
-  root.addEventListener("click", event => {
-    const photo = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a.photo-print")
-    if (!photo) return
-    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return
-    event.preventDefault()
-    open(photos.indexOf(photo), photo)
-  }, { signal: abort.signal })
-  return () => { abort.abort(); dialog?.close() }
 }

@@ -22,7 +22,23 @@ if (back && document.referrer) {
     back.href = target.href
   }
 }
-if (document.querySelector("[data-photo-index]")) import("./photos").then(({ mountPhotos }) => mountPhotos()).catch(() => {})
+const gallery = document.querySelector<HTMLElement>("[data-photo-index]")
+if (gallery && typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototype.showModal === "function") {
+  // Listen now so a tap during the viewer download still opens the dialog.
+  const ready = import("./photos").then(({ createPhotoViewer }) => createPhotoViewer(gallery)).catch(() => null)
+  let selection = 0
+  gallery.addEventListener("click", async event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const photo = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a.photo-print")
+    if (!photo) return
+    event.preventDefault()
+    const request = ++selection
+    const open = await ready
+    if (request !== selection) return
+    if (open) open(photo)
+    else location.assign(photo.href)
+  })
+}
 if (document.querySelector("[data-record]")) import("./records").then(({ mountRecords }) => {
   mountRecords()
   document.documentElement.classList.add("has-previews")

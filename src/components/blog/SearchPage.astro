@@ -70,7 +70,8 @@ import { withBasePath } from '../../../lib/paths'
       }
     } catch { if (current === sequence) status.textContent = t.searchFailed }
   }
-  input.value = new URLSearchParams(location.search).get('q') || ''
+  // Keep anything typed before this module finished downloading.
+  input.value ||= new URLSearchParams(location.search).get('q') || ''
   form.addEventListener('submit', event => {
     event.preventDefault()
     clearTimeout(timer)

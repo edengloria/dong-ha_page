@@ -125,3 +125,25 @@ test("a guestbook read error can be retried without losing an unsent message", a
   await expect(page.locator("[data-comment-list-status]")).toContainText("No messages")
   await expect(message).toHaveValue("Unsent message")
 })
+
+test("a photo click during a slow viewer download opens the requested image", async ({ page }) => {
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  await page.route("**/scripts/photos.*.js", async route => { await gate; await route.continue() })
+  const pending = page.waitForRequest("**/scripts/photos.*.js")
+  await page.goto("/gallery/photos/", { waitUntil: "domcontentloaded" })
+  await pending
+  await page.locator(".photo-print").nth(1).click()
+  release()
+  await expect(page.getByRole("dialog").locator("strong")).toHaveText("Photo 02")
+})
+
+test("a term typed before search initializes is preserved", async ({ page }) => {
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  await page.route("**/scripts/SearchPage.*.js", async route => { await gate; await route.continue() })
+  await page.goto("/blog/search/", { waitUntil: "commit" })
+  await page.locator("#search-query").fill("PyTorch")
+  release()
+  await expect(page.locator("#search-results")).toContainText("Angular Spectrum Method in PyTorch")
+})
