@@ -1,0 +1,17 @@
+.record-english, .record-year { display: block; }
+.record-english { line-height: 1.3; color: #46425b; margin-top: 2px; }
+.record-card h2 .record-english { font-size: 13px; color: inherit; font-weight: normal; }
+.record-card p:has(.record-english) { font-size: 13px; line-height: 1.35; }
+.record-year { font-size: 12px; }
+.record-document { overflow-wrap: anywhere; }
+.record-document h2 .record-english { font-size: 19px; font-weight: normal; margin-bottom: 8px; }
+.record-document > p .record-english { display: inline; }
+.record-document > p .record-english::before { content: " / "; }
+.record-document .translation-note { font-size: 13px; color: #46425b; line-height: 1.4; }
+.track-table td:nth-child(2) { font-size: 14px; line-height: 1.4; }
+.track-table .record-english { font-size: 13px; }
+.track-table td:first-child, .track-table td:last-child { vertical-align: top; }
+@media (max-width: 480px) {
+  .track-table th, .track-table td { padding: 5px; }
+  .track-table th:first-child { width: 19%; }
+}

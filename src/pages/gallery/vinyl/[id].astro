@@ -1,9 +1,13 @@
 ---
+import "../../../styles/record-labels.css"
+import { artistLabel, titleLabel, labelText } from "@/lib/record-labels"
 import PublicDocument from "../../../layouts/PublicDocument.astro"
 import { getDiscogsCollection } from "@/lib/discogs"
 export function getStaticPaths() {
   return getDiscogsCollection().releases.map(release => ({ params: { id: String(release.instance_id) }, props: { release } }))
 }
 const { release } = Astro.props
+const title = labelText(titleLabel(release.title, "album"))
+const artist = labelText(artistLabel(release.artist))
 ---
-<PublicDocument path={`/gallery/vinyl/${release.instance_id}/`} kind="record" release={release} title={release.title} description={`${release.title} by ${release.artist}. Track list from Dong-Ha Shin’s record collection.`} />
+<PublicDocument path={`/gallery/vinyl/${release.instance_id}/`} kind="record" release={release} title={title} description={`${title} by ${artist}. Track list from Dong-Ha Shin’s record collection.`} />

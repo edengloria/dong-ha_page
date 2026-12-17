@@ -185,7 +185,8 @@ function mountRecordFilter(grid: HTMLElement, stop: () => void, opts: AddEventLi
     if (!text) {
       const { artist = "", album = "", year = "" } = card.dataset
       const names = artist.split(",").map(name => aliases.get(normalize(name.replace(/\s*\(\d+\)\s*$/, ""))) || "")
-      text = [artist, ...names, album, year].map(normalize).join(" ")
+      const display = Array.from(card.querySelectorAll(".record-english"), node => node.textContent || "")
+      text = [artist, ...names, album, ...display, year].map(normalize).join(" ")
       terms.set(card, text)
     }
     return query.every(word => text.includes(word))
