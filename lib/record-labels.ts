@@ -1,7 +1,8 @@
 import english from "@/data/record-english.json"
 import { artistNames } from "./music-aliases"
 
-// Build-time only. Never replace Discogs credits or send translated text to the preview matcher.
+// Render at build time and lazy-load only after Korean playback starts.
+// Keep display labels independent from the original credits used for matching.
 export type RecordLabel = { original: string; english?: string; romanized?: boolean }
 const korean = /[가-힣]/
 const key = (s: string) => s.normalize("NFC").replace(/\s+/g, "")
@@ -13,7 +14,8 @@ for (const [name, ...other] of artistNames) {
   if (latin && korean.test(name) && !artists.has(key(name))) artists.set(key(name), latin)
 }
 const albums = index(english.albums)
-const tracks = index(english.tracks)
+const trackKey = (name: string) => key(name.replace(/^\d{1,2}\.\s+/, ""))
+const tracks = new Map(Object.entries(english.tracks).map(([name, value]) => [trackKey(name), value]))
 
 // Syllable-based reading for new names without a known English spelling.
 // Include common sound changes across syllables, but don't infer a translation.
@@ -42,7 +44,7 @@ function reading(word: string) {
       if (vowel === "i" && head === "t") head = "ch"
     }
     tail = stops[tail] || tail
-    if ((tail === "n" || tail === "l") && head === "r" || tail === "l" && head === "n") {
+    if (((tail === "n" || tail === "l") && head === "r") || (tail === "l" && head === "n")) {
       tail = "l"
       head = "l"
     } else if (head === "m" || head === "n") {
@@ -51,7 +53,7 @@ function reading(word: string) {
       if (tail === "p") tail = "m"
     }
     text += tail + (head === "-" ? "" : head)
-    text += head === "l" && vowel === "ui" ? "i" : vowel
+    text += head !== "-" && vowel === "ui" ? "i" : vowel
     tail = finals[n % 28]
     if (tail === "-") tail = ""
   }
@@ -64,7 +66,7 @@ function bilingual(text: string): RecordLabel | undefined {
   const [, left, right] = pair
   const [original, translation] = korean.test(left) ? [left, right] : [right, left]
   if (!korean.test(original) || korean.test(translation) || !/[a-z]/i.test(translation) ||
-      /^(?:inst\.?|instrumental|live|remix|.*version|.*ver\.?|feat\.?.*)$/i.test(translation)) return
+      /^(?:inst\.?|instrumental|live|remix|(?:.*\s)?(?:version|ver\.?)|feat\.?\s+.*)$/i.test(translation)) return
   return { original: original.trim(), english: translation.trim() }
 }
 
@@ -90,19 +92,25 @@ export function artistLabel(credit: string): RecordLabel {
 
 export function titleLabel(title: string, kind: "album" | "track"): RecordLabel {
   const original = title.normalize("NFC").trim()
-  const known = (kind === "album" ? albums : tracks).get(key(original))
+  const known = kind === "album" ? albums.get(key(original)) : tracks.get(trackKey(original))
   if (known) return { original, english: known }
   if (!korean.test(original)) return { original }
   const supplied = bilingual(original)
   if (supplied) return supplied
   if (kind === "album") {
-    const [, name, volume, number] = original.match(/^(.*?)(?:\s*(?:제\s*)?(\d+)\s*집|\s*(\d+|[IVX]+))?$/)!
+    const [, name, volume, number] = original.match(/^([\s\S]*?)(?:\s*(?:제\s*)?(\d+)\s*집|\s*(\d+|[IVX]+))?$/)!
     const artist = artists.get(key(name))
-    if (artist || !name && volume) {
+    if (volume && name && !artist) {
+      const label = artistLabel(name)
+      return { original, english: (label.english || label.original) + " Vol. " + volume, romanized: label.romanized }
+    }
+    if (artist || (!name && volume)) {
       return { original, english: [artist, volume ? "Vol. " + volume : number].filter(Boolean).join(" ") }
     }
   }
-  return fallback(original)
+  // Many new releases are named for an existing song.
+  const song = tracks.get(trackKey(original))
+  return song ? { original, english: song } : fallback(original)
 }
 
 export function labelText(label: RecordLabel) {

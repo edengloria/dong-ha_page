@@ -93,6 +93,16 @@ a commit and a Pages build. The build generates cached 192px and 352px WebP
 covers for the grid. Detail pages retain the original image. Run `npm run test:discogs` to check the comparison.
 `npm run sort-by-color` and `npm run optimize-images -- --replace` remain available.
 
+Korean vinyl labels are generated in `lib/record-labels.ts` on every public build.
+The collection and preview search keep the original Discogs text. The grid,
+track lists and playback status show the additional label. Discogs bilingual
+titles, existing artist aliases and the editorial translations in
+`data/record-english.json` supply English text. Unknown Korean text gets
+a local romanized reading without credentials or network requests.
+To refine a reading, add the original name and preferred spelling to
+`artists`, `albums` or `tracks` in that file. Entries also apply to future
+pressings with the same wording. Run `npm run test:discogs` after editing.
+
 The primary navigation is defined in `content/site.ts`. The old `/gallery/`
 bookmark redirects in HTML to `/gallery/vinyl/` and is excluded from search and the sitemap.
 

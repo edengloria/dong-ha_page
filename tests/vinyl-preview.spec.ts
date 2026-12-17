@@ -215,3 +215,34 @@ test("the last column opens right and reduced motion keeps the record still", as
   await expect(card.locator(".record-sleeve")).toHaveCSS("transform", "none")
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test("English album search preserves Korean playback queries, titles and the translated track list", async ({ page }) => {
+  const queries: string[] = []
+  const scripts: string[] = []
+  page.on("request", req => { if (req.resourceType() === "script") scripts.push(req.url()) })
+  await page.route("https://itunes.apple.com/search?*", route => {
+    queries.push(new URL(route.request().url()).searchParams.get("term")!)
+    return route.fulfill({ json: { results: [
+      { previewUrl, artistName: "유재하", trackName: "그대 내 품에", collectionName: "사랑하기 때문에" },
+    ] } })
+  })
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto("/gallery/vinyl/")
+  const field = page.locator("#record-search")
+  await field.fill("Because I Love You")
+  const card = page.locator(".record-card:visible")
+  await expect(card).toHaveCount(1)
+  await expect(card.locator("h2")).toContainText("사랑하기 때문에")
+  await expect(card.locator("p")).toContainText("Yoo Jae Ha")
+  expect(scripts.some(url => url.includes("record-labels."))).toBe(false)
+  await card.locator("button").click()
+  await expect(card.locator("[data-preview-status]")).toHaveText("그대 내 품에 / You in My Arms — 유재하 / Yoo Jae Ha")
+  expect(queries[0]).toContain("유재하")
+  await card.locator("h2 a").click()
+  await expect(page).toHaveTitle(/사랑하기 때문에 \/ Because I Love You/)
+  await expect(page.locator(".track-table tbody tr").nth(1)).toContainText("You in My Arms")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await page.locator("[data-collection-return]").click()
+  await expect(field).toHaveValue("Because I Love You")
+  await expect(card).toHaveCount(1)
+})

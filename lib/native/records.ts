@@ -98,6 +98,16 @@ export function mountRecords() {
     player.play().then(() => {
       if (id !== request || audio !== player) { player.pause(); return }
       state(card, `${data!.trackName} — ${data!.artistName}`, "Stop preview")
+      // Do not load the title dictionary before playback or delay audio for it.
+      const { trackName, artistName } = data!
+      if (/[가-힣]/.test(trackName + artistName)) {
+        import("../record-labels").then(({ artistLabel, titleLabel, labelText }) => {
+          if (audio !== player || request !== id || player.paused) return
+          const track = labelText(titleLabel(trackName, "track"))
+          const artist = labelText(artistLabel(artistName))
+          state(card, track + " — " + artist, "Stop preview")
+        }).catch(() => { /* Keep the original storefront credit offline. */ })
+      }
       const start = performance.now()
       const step = (now: number) => {
         if (audio !== player) return
