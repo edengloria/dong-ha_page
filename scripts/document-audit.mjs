@@ -1,4 +1,5 @@
 import { readFile, writeFile, readdir } from "node:fs/promises"
+import { createHash } from "node:crypto"
 import { join, relative, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "node-html-parser"
@@ -33,6 +34,26 @@ export function documentAudit(visualFixture) {
             if (file.isDirectory()) { await walk(path); continue }
             if (!name.endsWith(".html")) continue
             const html = await readFile(path, "utf8"), doc = parse(html)
+            // The standalone development app has its own asset tree. Keep it
+            // outside the public document graph and search index.
+            if (name === "knu-taxi/index.html") {
+              const release = JSON.parse(await readFile(join(folder, "development.json"), "utf8"))
+              const id = doc.querySelector('meta[name="knu-development"]')?.getAttribute("content")
+              const robots = doc.querySelector('meta[name="robots"]')?.getAttribute("content")
+              const entries = doc.querySelectorAll("script")
+              if (release.environment !== "development" || !/^DEV-[A-Z0-9-]+$/.test(id || "") || release.id !== id ||
+                !robots?.includes("noindex") || !release.files["index.html"] ||
+                entries.length !== 1 || !entries[0].getAttribute("src")?.startsWith("/knu-taxi/assets/"))
+                throw new Error("Invalid knu-taxi development entry")
+              for (const [asset, digest] of Object.entries(release.files)) {
+                if (!/^(?:assets\/)?[\w.-]+\.(?:js|css|html|json|png|webp|woff2|txt)$/.test(asset))
+                  throw new Error("Unexpected development asset")
+                const bytes = await readFile(join(folder, asset))
+                if (createHash("sha256").update(bytes).digest("hex") !== digest)
+                  throw new Error(`Development asset mismatch: ${asset}`)
+              }
+              continue
+            }
             if (!doc.querySelector("#main-content") || !doc.querySelector("body")?.hasAttribute("data-document-page")) throw new Error(`Incomplete public document: ${name}`)
             if (doc.querySelector("astro-island, .scene-toolbar") || /__next_f|\/_next\//.test(html)) throw new Error(`Framework or editor leaked into ${name}`)
             if (name === "gallery/vinyl/index.html") {

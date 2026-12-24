@@ -1,0 +1,22 @@
+{
+  "id": "DEV-1224-A",
+  "environment": "development",
+  "base": "/knu-taxi/",
+  "api": "https://spry-bayou-oup2ud9.tmp.now",
+  "files": {
+    "Pretendard-LICENSE.txt": "82e9c8a4b203261f10ddba1296422d64914ff3d4b7bd8a12896d03f0f088d70a",
+    "assets/Panel-Dce7Ud8R.js": "a07c90cbe2fe50c7aabf62f845f6c14f8adc4b73ada0831f83ebfdc5f292fc9f",
+    "assets/Panel-Z2VyPHO8.css": "b705ce530f11f70fc5b3d0d89ea62f1fb7bd7667ce54d9156b020dd3c44df358",
+    "assets/Pretendard-LCGrrfMW.woff2": "6cbf8f67185756013b751bcaa81c09bcbb24ab3011e1a08952a51cc8138bc677",
+    "assets/black-ink-e075-JXRRVo25.webp": "4186a2ab714e573aadc52d155167f671bd4c75756bee250c4629974c31fbf96e",
+    "assets/development-Bgz-Is0D.js": "c64d2171cdbb2493c5c88e242b972f5a4ab3d0fc03de9d5c25d168fe9ffad7b3",
+    "assets/hanji-BOfKIdVQ.webp": "82f0bdf6ca0988af3159b627aef1c8419c9bef8127ca35837b485ef0c71525d3",
+    "assets/index-BArA_7DS.css": "f2c8787023d22da2a465b6444ca5af4d0ac74b7e33c9ed5a8746b392ab9e3db6",
+    "assets/index-BdWnvW2T.js": "9b0c3caae9164edaef37bb1be11f07a3b8c77515d91fb7ead476893de79ea6e3",
+    "assets/knu-B-TcCjVS.webp": "e6ee6786e7ddd69db1ee42ae0c523703345b49c51c4a1b943371a1292a319aab",
+    "assets/knu-seal-Om4tsZ63.png": "aa35eecfa1b0ae5190d6e5b9a5a273c8d3d81e85b0705dbc9bd57584656e7bb6",
+    "assets/project.worker-D6mmTS4A.js": "f8d88ef65a5a38b89b2664c247e41fdb3c536642afa39eb1619b0f5c130b7e1e",
+    "index.html": "fddaa76c3e6affcf88f7979db1d758503254377f06bd90f42e68d4c726c7efd4",
+    "ink-keyframes.json": "107a9077b09d37848216005f1298b55adb2f49c0c16b238c5e04bb1806530b90"
+  }
+}
