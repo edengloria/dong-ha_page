@@ -5,18 +5,18 @@
   "api": "https://knu-taxi-dev-1224-a.vercel.app",
   "files": {
     "Pretendard-LICENSE.txt": "82e9c8a4b203261f10ddba1296422d64914ff3d4b7bd8a12896d03f0f088d70a",
-    "assets/Panel-BzhAa4eS.js": "b9e7c5fae375f0ecbe19d240859fc7e8d352d33e489d7844edbc86c5d9040ee5",
+    "assets/Panel-BMuWk2yl.js": "55383f91f260f5de8d1a9309ca9632aaa189a95b47bcbbf7e5229dc86951e578",
     "assets/Panel-Z2VyPHO8.css": "b705ce530f11f70fc5b3d0d89ea62f1fb7bd7667ce54d9156b020dd3c44df358",
     "assets/Pretendard-LCGrrfMW.woff2": "6cbf8f67185756013b751bcaa81c09bcbb24ab3011e1a08952a51cc8138bc677",
     "assets/black-ink-e075-W_uMIFxm.webp": "d93d4a3d6d049c7b7dde10cba9d664976a8bb3c35300b29b25ea5cf775560a2e",
-    "assets/development-CkZgaMB7.js": "5567293020f3c109dedc7ae2a5e3ff0ec8efda8c2617af1ec51d0fdda95e6f58",
+    "assets/development-BE1jkH3R.js": "9dd2ff302d831a9261b1365877e34bac0b62c4b2d6048cfaadd44231faf97f72",
     "assets/hanji-BOfKIdVQ.webp": "82f0bdf6ca0988af3159b627aef1c8419c9bef8127ca35837b485ef0c71525d3",
-    "assets/index-0ksGJ3UZ.css": "7f0698a0efa1d65524c59d4dfb370258df34b2a371241e82fbebbac8daa2a187",
-    "assets/index-TOVYhkcu.js": "c373171d6f1cf5dc2806bfa0a3b4d325aff9538f2549bd28cefa00607aed8586",
+    "assets/index-B0Wo-gSM.js": "da786510e3e999ce5742674d8b80667f06431f83d0c3a6cc4414d1905ca47404",
+    "assets/index-DkMIpGPd.css": "643bd0d6aa5485a4f769b83c71dbb4b960380202743a416f9ef686de5e6b297f",
     "assets/knu-B-TcCjVS.webp": "e6ee6786e7ddd69db1ee42ae0c523703345b49c51c4a1b943371a1292a319aab",
     "assets/knu-seal-Om4tsZ63.png": "aa35eecfa1b0ae5190d6e5b9a5a273c8d3d81e85b0705dbc9bd57584656e7bb6",
     "assets/project.worker-DWJ4aEVj.js": "addc7f4f22f9f522516d7ea2e765ae5a9b120837b206a2e58d771e19ed56ca0c",
-    "index.html": "875d6a56a00b06699bb36f86ec2d63291176648f6d1e9baf8f94b2d214a1d454",
+    "index.html": "3337be29adc02139edd2547a432703873f700c69fd907d305a932686bd22c2c5",
     "ink-keyframes.json": "fb4d238de3d18df3dbae8bc9caff1d21a3c22d5bf2ef1eb14b57a891c608e287"
   }
 }
