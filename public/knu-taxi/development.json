@@ -5,18 +5,18 @@
   "api": "https://knu-taxi-dev-1224-a.vercel.app",
   "files": {
     "Pretendard-LICENSE.txt": "82e9c8a4b203261f10ddba1296422d64914ff3d4b7bd8a12896d03f0f088d70a",
-    "assets/Panel-CwssEdy0.js": "5110429758940f8796368d38e1065385f0696737fa94db73beae7a4f7280849e",
+    "assets/Panel-C4MictBH.js": "cb4eaa41828f0eb8df3dccd4756acaac545c93c0ac83bb10c1d39536dd40e3b0",
     "assets/Panel-Z2VyPHO8.css": "b705ce530f11f70fc5b3d0d89ea62f1fb7bd7667ce54d9156b020dd3c44df358",
     "assets/Pretendard-LCGrrfMW.woff2": "6cbf8f67185756013b751bcaa81c09bcbb24ab3011e1a08952a51cc8138bc677",
-    "assets/black-ink-e075-JXRRVo25.webp": "4186a2ab714e573aadc52d155167f671bd4c75756bee250c4629974c31fbf96e",
-    "assets/development-Czgn5KQ7.js": "29d93068a59d4e6e8a92624cea60efa7a88fe8c4a67551b5fdb18e860032e674",
+    "assets/black-ink-e075-W_uMIFxm.webp": "d93d4a3d6d049c7b7dde10cba9d664976a8bb3c35300b29b25ea5cf775560a2e",
+    "assets/development-CN6NcYPY.js": "c4e1c1485dc3123e18140bdf807fed468b2082d0b5286e8033ec28707bdb25dc",
     "assets/hanji-BOfKIdVQ.webp": "82f0bdf6ca0988af3159b627aef1c8419c9bef8127ca35837b485ef0c71525d3",
-    "assets/index-BArA_7DS.css": "f2c8787023d22da2a465b6444ca5af4d0ac74b7e33c9ed5a8746b392ab9e3db6",
-    "assets/index-DKVsMgVq.js": "99424514a08b78302c18fd8fd1174acb50b09b636647865ebcda8e33817a8b6c",
+    "assets/index-2fkF1nl8.js": "68c5e9650fe011583f5c683a394b42cb8806d37347c02884f6646e28ecbdab93",
+    "assets/index-BrA4gBpS.css": "299317cb23430a22f2b24164898819b81607135d90c2c676b0d7f75dbbfc9f38",
     "assets/knu-B-TcCjVS.webp": "e6ee6786e7ddd69db1ee42ae0c523703345b49c51c4a1b943371a1292a319aab",
     "assets/knu-seal-Om4tsZ63.png": "aa35eecfa1b0ae5190d6e5b9a5a273c8d3d81e85b0705dbc9bd57584656e7bb6",
-    "assets/project.worker-D6mmTS4A.js": "f8d88ef65a5a38b89b2664c247e41fdb3c536642afa39eb1619b0f5c130b7e1e",
-    "index.html": "e33db5b4eb960c8bfd8ddd7d5562ac61b519f3f255c4253b4d91a2f0c72042a3",
-    "ink-keyframes.json": "107a9077b09d37848216005f1298b55adb2f49c0c16b238c5e04bb1806530b90"
+    "assets/project.worker-DWJ4aEVj.js": "addc7f4f22f9f522516d7ea2e765ae5a9b120837b206a2e58d771e19ed56ca0c",
+    "index.html": "dfd6031f7bb3582c123fbbd451c65e3eff962f9c1b468a31462679551504bccb",
+    "ink-keyframes.json": "fb4d238de3d18df3dbae8bc9caff1d21a3c22d5bf2ef1eb14b57a891c608e287"
   }
 }
