@@ -1,0 +1,1 @@
+import{n as e}from"./Identity-Cj574-hK.js";import t from"./Ride-1Da-6qxP.js";import{nt as n,p as r}from"./index-C1KBx_C2.js";function i(i){return r(n,{children:[r(e,{ctx:i}),r(t,{...i})]})}export{i as default};
