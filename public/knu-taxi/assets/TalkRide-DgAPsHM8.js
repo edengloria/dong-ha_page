@@ -1,0 +1,1 @@
+import{n as e}from"./Identity-alTLQdCB.js";import t from"./Ride-DSAXqUsU.js";import{m as n,rt as r}from"./index-ByvW4O8Y.js";function i(i){return n(r,{children:[n(e,{ctx:i}),n(t,{...i})]})}export{i as default};
