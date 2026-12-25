@@ -20,6 +20,7 @@
     "**/.sanity",
     "**/.vercel",
     "publishing/public/studio",
+    "public/knu-taxi/assets",
     "out",
     ".next",
     ".visual-baseline",
